@@ -19,7 +19,7 @@ self.addEventListener('push', (event) => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       if (windows.some((c) => c.visibilityState === 'visible' && c.focused)) return
 
-      await self.registration.showNotification(data.title || 'Meet The Chefs', {
+      await self.registration.showNotification(data.title || 'New alert', {
         body: data.body || '',
         tag: data.tag,
         renotify: true,

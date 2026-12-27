@@ -6,6 +6,7 @@ import { TZ, dayStartSql, TABLE_ORDER_SQL } from '../time.js'
 import { daysBetween, resolveRange } from '../reportRange.js'
 import { placeOrder } from '../placeOrder.js'
 import { getVapid } from '../push.js'
+import { getSettings, saveSettings } from '../siteSettings.js'
 import { MAX_DISH_NOTE, checkDish, cleanNote, isInt, isText, normalizeTableId, numericId, safeTextId } from '../validate.js'
 import {
   serializeCategory,
@@ -94,7 +95,8 @@ async function dropUnusedUpload(imagePath) {
   await pool.query(
     `DELETE FROM uploads WHERE id = $1
        AND NOT EXISTS (SELECT 1 FROM menu_items WHERE image = $2)
-       AND NOT EXISTS (SELECT 1 FROM categories WHERE image = $2)`,
+       AND NOT EXISTS (SELECT 1 FROM categories WHERE image = $2)
+       AND NOT EXISTS (SELECT 1 FROM app_settings WHERE key = 'site_logo' AND value = $2)`,
     [match[1], imagePath],
   )
 }
@@ -695,6 +697,20 @@ router.post('/orders', async (req, res, next) => {
     const result = await placeOrder(req.body)
     if (result.error) return res.status(result.status).json({ error: result.error })
     res.status(201).json(result.order)
+  } catch (err) {
+    next(err)
+  }
+})
+
+// ---- Settings: name, logo, contact details ----
+router.put('/settings', async (req, res, next) => {
+  try {
+    const before = (await getSettings()).logo
+    const problem = await saveSettings(req.body)
+    if (problem) return res.status(400).json({ error: problem })
+    const after = await getSettings()
+    if (before !== after.logo) await dropUnusedUpload(before).catch(() => {})
+    res.json(after)
   } catch (err) {
     next(err)
   }

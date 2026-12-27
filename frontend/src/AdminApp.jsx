@@ -14,6 +14,7 @@ const AdminChatbot = lazy(() => import('./admin/pages/AdminChatbot'))
 const AdminOrders = lazy(() => import('./admin/pages/AdminOrders'))
 const AdminReports = lazy(() => import('./admin/pages/AdminReports'))
 const AdminNewOrder = lazy(() => import('./admin/pages/AdminNewOrder'))
+const AdminSettings = lazy(() => import('./admin/pages/AdminSettings'))
 
 const page = (element) => (
   <Suspense fallback={<div className="flex justify-center py-24"><Spinner /></div>}>{element}</Suspense>
@@ -35,6 +36,7 @@ export default function AdminApp() {
           <Route path="menu" element={page(<AdminMenu />)} />
           <Route path="tables" element={page(<AdminTables />)} />
           <Route path="chatbot" element={page(<AdminChatbot />)} />
+          <Route path="settings" element={page(<AdminSettings />)} />
         </Route>
       </Routes>
     </AdminAuthProvider>

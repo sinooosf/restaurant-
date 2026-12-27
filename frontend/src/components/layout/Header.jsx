@@ -1,7 +1,7 @@
 import { History, Search, ShoppingCart } from 'lucide-react'
 // Files in /public are served from the site root — referenced by URL, never imported.
-const Logo = '/logo.png'
 const Bot = '/bot.png'
+import { useSettings } from '../../data/settings'
 import { useCart } from '../../context/CartContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 
@@ -16,6 +16,7 @@ export default function Header({
 }) {
   const { totalCount } = useCart()
   const { t } = useLanguage()
+  const site = useSettings()
 
   return (
     <header className="sticky top-0 z-[60] bg-ink/95 px-4 pb-3 pt-4 tiny:pb-1.5 tiny:pt-2 backdrop-blur">
@@ -24,9 +25,9 @@ export default function Header({
         {/* Logo */}
         <div className="absolute start-0 top-10 z-10 -translate-y-1/2">
           <img
-            src={Logo}
+            src={site.logo}
             alt={t('header.logo')}
-            className="h-20 w-auto object-contain"
+            className="h-20 w-auto max-w-20 object-contain"
           />
         </div>
 

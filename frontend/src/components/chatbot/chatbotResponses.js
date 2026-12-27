@@ -1,3 +1,4 @@
+import { getSettings } from '../../data/settings'
 import { getBestItems, getUnavailableItems } from '../../data/menu'
 import { fetchChatbotFaqs } from '../../services/api'
 
@@ -86,7 +87,7 @@ export function getBotResponse(rawText, lang = 'en') {
 
   switch (rule?.id) {
     case 'waiter': return { text: say('chat.r.waiter') }
-    case 'contact': return { text: say('chat.r.contact') }
+    case 'contact': return { text: contactText(say) }
     case 'name': return { text: say('chat.r.name') }
     case 'help': return { text: say('chat.r.help') }
     case 'how': return { text: say('chat.r.how') }
@@ -124,4 +125,12 @@ export function getBotResponse(rawText, lang = 'en') {
   }
 
   return { text: say('chat.r.fallback') }
+}
+
+function contactText(say) {
+  const s = getSettings()
+  const lines = ['phone', 'email', 'address', 'hours']
+    .filter((key) => s[key])
+    .map((key) => `${say(`chat.contact.${key}`)}: ${s[key]}`)
+  return lines.length ? [s.name, ...lines].join('\n') : say('chat.r.contact')
 }

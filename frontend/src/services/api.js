@@ -71,6 +71,17 @@ async function request(path, { method = 'GET', body, password, rawBody, rawType 
 // Public — used by the customer-facing app
 // ---------------------------------------------------------------------
 
+const withLogo = (s) => ({ ...s, logo: resolveImage(s.logo) })
+
+export async function fetchSettings() {
+  return withLogo(await request('/settings'))
+}
+
+export async function adminSaveSettings(password, changes) {
+  const body = changes.logo === undefined ? changes : { ...changes, logo: rawImage(changes.logo) }
+  return withLogo(await request('/admin/settings', { method: 'PUT', password, body }))
+}
+
 export async function fetchMenu() {
   const data = await request('/menu')
   return {

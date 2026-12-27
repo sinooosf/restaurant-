@@ -10,9 +10,12 @@ import {
   Link2,
   Minus,
   Plus,
+  Download,
+  QrCode,
   Trash2,
   UsersRound,
 } from 'lucide-react'
+import QRCode from 'qrcode'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAdminAuth } from '../AdminAuthContext'
 import {
@@ -682,6 +685,13 @@ function AddTableModal({ nextId, onClose, onSave }) {
 function LinksModal({ tables, onClose }) {
   const { t, tableLabel } = useLanguage()
   const [copied, setCopied] = useState('')
+  const [qr, setQr] = useState(null) // { key, label, image }
+
+  async function showQr(row) {
+    if (qr?.key === row.key) return setQr(null)
+    const image = await QRCode.toDataURL(`${window.location.origin}${row.path}`, { width: 800, margin: 2 })
+    setQr({ key: row.key, label: row.label, image })
+  }
 
   const rows = [
     ...tables.filter((tb) => tb.kind === 'table').map((tb) => ({ key: tb.id, label: tableLabel(tb.id), path: `/table/${tb.id}` })),
@@ -705,20 +715,31 @@ function LinksModal({ tables, onClose }) {
     <Modal wide title={t('admin.tables.linksTitle')} subtitle={t('admin.tables.linksSubtitle')} onClose={onClose}>
       <ul className="divide-y divide-white/[0.06]">
         {rows.map((row) => (
-          <li key={row.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap">
+          <li key={row.key} className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${qr?.key === row.key ? '' : 'sm:flex-nowrap'}`}>
             <span className={`w-[110px] shrink-0 rounded-lg px-3 py-1 text-center text-xs font-semibold text-white ${row.key === 'delivery' ? 'bg-[#0b3f8f]' : row.special ? 'bg-[#8a4b0f]' : 'bg-[#5a0b10]'}`}>
               {row.label}
             </span>
-            <code className="order-last min-w-0 basis-full truncate text-xs text-white/55 sm:order-none sm:flex-1 sm:basis-auto">
+            <button type="button" onClick={() => showQr(row)} aria-expanded={qr?.key === row.key} className="order-last min-w-0 basis-full truncate text-start text-xs text-white/55 underline-offset-2 hover:text-white hover:underline sm:order-none sm:flex-1 sm:basis-auto">
               {window.location.origin}{row.path}
-            </code>
+            </button>
             {row.special && <span className="hidden text-[11px] text-amber-400/80 sm:block">{t(row.note || 'admin.tables.noTableOrders')}</span>}
-            <button type="button" onClick={() => copy(row)} className="ms-auto flex items-center gap-1.5 sm:ms-0 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs text-white transition hover:bg-white/[0.14]">
+            <button type="button" onClick={() => showQr(row)} aria-label={`QR ${row.label}`} className="ms-auto flex items-center gap-1.5 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs text-white transition hover:bg-white/[0.14] sm:ms-0">
+              <QrCode size={13} /> QR
+            </button>
+            <button type="button" onClick={() => copy(row)} className="flex items-center gap-1.5 sm:ms-0 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs text-white transition hover:bg-white/[0.14]">
               <Copy size={13} /> {copied === row.key ? t('admin.tables.copied') : t('admin.tables.copy')}
             </button>
             <a href={row.path} target="_blank" rel="noreferrer" aria-label={t('admin.tables.open', { label: row.label })} className="text-white/50 hover:text-white">
               <ExternalLink size={15} className="rtl:-scale-x-100" />
             </a>
+            {qr?.key === row.key && (
+              <div className="order-last flex basis-full flex-col items-center gap-3 py-2">
+                <img src={qr.image} alt={`QR ${row.label}`} className="h-52 w-52 rounded-xl bg-white p-1" />
+                <a href={qr.image} download={`qr-${row.key}.png`} className="flex items-center gap-2 rounded-xl bg-[#d9151f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#f0222c]">
+                  <Download size={15} /> {t('admin.tables.downloadQr')}
+                </a>
+              </div>
+            )}
           </li>
         ))}
       </ul>

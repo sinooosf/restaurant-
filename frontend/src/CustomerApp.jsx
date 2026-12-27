@@ -7,7 +7,6 @@ import { CATEGORIES, MENU_ITEMS, loadMenuData } from './data/menu'
 import { preloadImages } from './utils/preloadImages'
 import { DELIVERY_PATH, HOME_PATH, loadTables } from './data/tables'
 import { loadChatbotFaqs } from './components/chatbot/chatbotResponses'
-import IntroSplash from './components/layout/IntroSplash'
 import LanguageChooser from './components/layout/LanguageChooser'
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext'
 import TablePage from './pages/TablePage'
@@ -26,8 +25,7 @@ export default function CustomerApp() {
 
 function CustomerShell() {
   const { setLang } = useLanguage()
-  const [introDone, setIntroDone] = useState(false)
-  // The customer picks English / French / Arabic after the intro.
+  // The customer picks English / French / Arabic first.
   const [languageChosen, setLanguageChosen] = useState(false)
   const [dataLoaded, setDataLoaded] = useState(false)
 
@@ -36,31 +34,26 @@ function CustomerShell() {
     // so it is already there when the screen appears.
     preloadImages(['/flags/sa.jpg'])
 
-    Promise.all([loadMenuData(), loadTables(), loadChatbotFaqs()])
-      // While the intro plays, download every picture so the menu shows
-      // them instantly (gives up after 8 seconds so it never gets stuck).
-      .then(() =>
-        preloadImages([
-          '/logo.png',
-          '/bot.png',
-          ...CATEGORIES.map((category) => category.image),
-          ...MENU_ITEMS.map((item) => item.image),
-        ])
-      )
-      .finally(() => setDataLoaded(true))
+    Promise.all([loadMenuData(), loadTables(), loadChatbotFaqs()]).finally(() => {
+      setDataLoaded(true)
+      // Pictures download in the background: the menu never waits for them.
+      preloadImages(['/bot.png', ...CATEGORIES.map((category) => category.image), ...MENU_ITEMS.map((item) => item.image)])
+    })
   }, [])
 
   return (
     <div className="relative mx-auto h-dvh w-full max-w-md overflow-hidden bg-ink sm:my-4 sm:h-[calc(100dvh-2rem)] sm:rounded-[2.5rem] sm:shadow-2xl sm:shadow-black/60 sm:ring-1 sm:ring-line">
-      {!introDone || !dataLoaded ? (
-        <IntroSplash onFinish={() => setIntroDone(true)} />
-      ) : !languageChosen ? (
+      {!languageChosen ? (
         <LanguageChooser
           onContinue={(code) => {
             setLang(code)
             setLanguageChosen(true)
           }}
         />
+      ) : !dataLoaded ? (
+        <div role="status" className="flex h-full items-center justify-center">
+          <span className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-maroon-bright" />
+        </div>
       ) : (
         <CartProvider>
           <OrderProvider>

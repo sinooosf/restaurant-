@@ -68,8 +68,8 @@ Print a QR code for each. Add a 6th (or more) anytime from
 
 ## Two things you can still swap in yourself
 
-**The intro video.** Drop your video at `frontend/public/intro.mp4`
-(exact name) and it plays automatically before the menu loads.
+**Name, logo and contact details.** Change them in the dashboard under
+Settings; no redeploy needed.
 
 **Logo and chatbot mascot,** if you haven't already — `Logo.jsx` and
 `ChatbotAvatar.jsx` under `frontend/src/components/brand/` have a one-line

@@ -304,7 +304,7 @@ function ChatBubble({ message, onAdd, onView }) {
           </div>
         ) : (
           <>
-            <p>{message.text}</p>
+            <p className="whitespace-pre-line">{message.text}</p>
 
             {/* RICH CONTENT */}
             {message.richContent?.type === 'items' && (

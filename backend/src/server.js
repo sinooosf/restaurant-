@@ -10,6 +10,7 @@ import chatbotRoutes from './routes/chatbot.js'
 import adminRoutes from './routes/admin.js'
 import uploadRoutes from './routes/uploads.js'
 import { ensureSchema } from './migrate.js'
+import { getSettings } from './siteSettings.js'
 
 const app = express()
 
@@ -28,6 +29,14 @@ app.use(cors({ origin: allowedOrigins }))
 app.use(express.json({ limit: '100kb' }))
 
 app.get('/api/health', (req, res) => res.json({ ok: true }))
+
+app.get('/api/settings', async (req, res, next) => {
+  try {
+    res.json(await getSettings())
+  } catch (err) {
+    next(err)
+  }
+})
 
 app.use('/api/menu', menuRoutes)
 app.use('/api/tables', tableRoutes)

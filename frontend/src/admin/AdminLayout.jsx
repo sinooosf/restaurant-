@@ -11,8 +11,10 @@ import {
   LogOut,
   Menu as MenuIcon,
   MessageSquareMore,
+  Settings,
   Utensils,
 } from 'lucide-react'
+import { useSettings } from '../data/settings'
 import { useAdminAuth } from './AdminAuthContext'
 import { AdminShellProvider, useAdminShell } from './AdminShellContext'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -26,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/admin/menu', labelKey: 'admin.layout.nav.menu', icon: Utensils },
   { to: '/admin/tables', labelKey: 'admin.layout.nav.tables', icon: Armchair },
   { to: '/admin/chatbot', labelKey: 'admin.layout.nav.chatbot', icon: MessageSquareMore },
+  { to: '/admin/settings', labelKey: 'admin.layout.nav.settings', icon: Settings },
 ]
 
 export default function AdminLayout() {
@@ -44,6 +47,7 @@ export default function AdminLayout() {
 
 function Shell() {
   const { logout } = useAdminAuth()
+  const site = useSettings()
   const { summary, navOpen, setNavOpen } = useAdminShell()
   const { pathname } = useLocation()
   const { t } = useLanguage()
@@ -102,8 +106,8 @@ function Shell() {
 
         {/* Brand */}
         <div className="relative flex flex-col items-center px-5 pb-3 pt-5">
-          <img src="/logo.png" alt="Meet The Chefs" className="h-[88px] w-auto object-contain" />
-          <p className="mt-1 text-[11px] tracking-wide text-white/55">Good Food · Happy People</p>
+          <img src={site.logo} alt={site.name} className="h-[88px] w-auto max-w-full object-contain" />
+          <p className="mt-1 text-[11px] tracking-wide text-white/55">{site.tagline}</p>
         </div>
 
         {/* Navigation */}
@@ -176,6 +180,7 @@ function Shell() {
 // menu button and the logo are always one tap away (no scrolling back up).
 function MobileTopBar() {
   const { setNavOpen, setTopbarSlot } = useAdminShell()
+  const site = useSettings()
   const { t } = useLanguage()
   const { pathname } = useLocation()
   const current =
@@ -192,7 +197,7 @@ function MobileTopBar() {
       >
         <MenuIcon size={19} />
       </button>
-      <img src="/logo.png" alt="Meet The Chefs" className="h-9 w-auto shrink-0 object-contain" />
+      <img src={site.logo} alt={site.name} className="h-9 w-auto max-w-24 shrink-0 object-contain" />
       <p className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-white/85 sm:block">{t(current.labelKey)}</p>
       {/* The day picker, language and bell of the current page are placed here */}
       <div ref={setTopbarSlot} className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2" />
@@ -271,8 +276,8 @@ function AlertsSwitch() {
 }
 
 // Asks once to turn on alerts for this device (new orders and waiter calls
-// pop up with a sound even when the dashboard is closed). "Not now" hides it
-// until the next visit; the side menu keeps an on/off switch.
+// pop up with a sound even when the dashboard is closed). Either button closes
+// it for good on this device; the side menu keeps an on/off switch.
 const ALERTS_DISMISSED = 'mtc-alerts-dismissed'
 
 function AlertsBanner() {
@@ -280,7 +285,7 @@ function AlertsBanner() {
   const { t } = useLanguage()
   const [dismissed, setDismissed] = useState(() => {
     try {
-      return sessionStorage.getItem(ALERTS_DISMISSED) === '1'
+      return localStorage.getItem(ALERTS_DISMISSED) === '1'
     } catch {
       return false
     }
@@ -292,6 +297,15 @@ function AlertsBanner() {
   if (push.status === 'on' || push.status === 'denied') return null
 
   if (dismissed) return null
+
+  const close = () => {
+    try {
+      localStorage.setItem(ALERTS_DISMISSED, '1')
+    } catch {
+      /* ignore */
+    }
+    setDismissed(true)
+  }
 
   return (
     <div className="mb-3 flex flex-col gap-2.5 rounded-2xl border border-[#f0222c]/40 bg-[#2a0709]/70 px-3 py-3 sm:flex-row sm:items-center sm:px-4">
@@ -305,15 +319,17 @@ function AlertsBanner() {
       <div className="flex shrink-0 gap-2">
         <button
           type="button"
-          disabled={push.status === 'working'}
-          onClick={push.enable}
-          className="rounded-lg bg-[#d9151f] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#f0222c] disabled:opacity-60"
+          onClick={() => {
+            close()
+            push.enable()
+          }}
+          className="rounded-lg bg-[#d9151f] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#f0222c]"
         >
-          {push.status === 'working' ? t('admin.layout.alerts.working') : t('admin.layout.alerts.enable')}
+          {t('admin.layout.alerts.enable')}
         </button>
         <button
           type="button"
-          onClick={() => { try { sessionStorage.setItem(ALERTS_DISMISSED, '1') } catch { /* ignore */ } setDismissed(true) }}
+          onClick={close}
           className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white/80 hover:bg-white/5"
         >
           {t('admin.layout.alerts.later')}

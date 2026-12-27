@@ -32,7 +32,7 @@ function loadImage(file) {
   })
 }
 
-export async function prepareImage(file) {
+export async function prepareImage(file, { keepTransparency = false } = {}) {
   if (!file || !ACCEPTED.includes(file.type)) throw fail('not-image')
   if (file.size > MAX_SOURCE_BYTES) throw fail('too-big')
 
@@ -48,11 +48,13 @@ export async function prepareImage(file) {
   if (!ctx) throw fail('unreadable')
 
   // JPEG has no transparency: paint white first (menu cards are light).
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, width, height)
+  if (!keepTransparency) {
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, width, height)
+  }
   ctx.drawImage(img, 0, 0, width, height)
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88))
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, keepTransparency ? 'image/png' : 'image/jpeg', 0.88))
   if (!blob) throw fail('unreadable')
   return blob
 }
