@@ -36,7 +36,6 @@ import {
   PrimaryButton,
   Spinner,
   StatCard,
-  VibesCard,
   useClickOutside,
 } from '../components/ui'
 import { clockTime } from '../components/format'
@@ -44,10 +43,10 @@ import { clockTime } from '../components/format'
 const POLL_MS = 5000
 
 const STATE = {
-  available: { labelKey: 'admin.tables.state.available', border: '#12c27a', badge: 'bg-[#0f5a3a] text-[#7df0b8]', dot: 'bg-emerald-500' },
-  occupied: { labelKey: 'admin.tables.state.occupied', border: '#f0222c', badge: 'bg-[#8a0f17] text-[#ffc9cc]', dot: 'bg-[#f0222c]' },
-  cleaning: { labelKey: 'admin.tables.state.cleaning', border: '#ffa726', badge: 'bg-[#8a4b0f] text-[#ffd9a8]', dot: 'bg-amber-500' },
-  out_of_service: { labelKey: 'admin.tables.state.out_of_service', border: '#6f6f78', badge: 'bg-[#2a2b31] text-[#d6d6db]', dot: 'bg-zinc-500' },
+  available: { labelKey: 'admin.tables.state.available', border: '#12c27a', badge: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500' },
+  occupied: { labelKey: 'admin.tables.state.occupied', border: '#ff5838', badge: 'bg-[#fff1ed] text-[#c93a1b]', dot: 'bg-[#ff5838]' },
+  cleaning: { labelKey: 'admin.tables.state.cleaning', border: '#ffa726', badge: 'bg-amber-100 text-amber-700', dot: 'bg-amber-500' },
+  out_of_service: { labelKey: 'admin.tables.state.out_of_service', border: '#6f6f78', badge: 'bg-slate-100 text-slate-600', dot: 'bg-zinc-500' },
 }
 
 // Tables live in the dining area, below the kitchen wall.
@@ -185,7 +184,7 @@ export default function AdminTables() {
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/70">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-fg/70">
                 <div className="flex flex-wrap items-center gap-4">
                   {Object.entries(STATE).map(([key, s]) => (
                     <span key={key} className="flex items-center gap-1.5">
@@ -193,7 +192,7 @@ export default function AdminTables() {
                     </span>
                   ))}
                 </div>
-                <span className="text-white/40">{t('admin.tables.dragHint')}</span>
+                <span className="text-fg/40">{t('admin.tables.dragHint')}</span>
               </div>
 
               <Floor
@@ -226,7 +225,7 @@ export default function AdminTables() {
             <div className="space-y-4">
               <Card className="p-5">
                 <CardTitle icon={<Armchair size={22} />} title={t('admin.tables.statusPanel')} />
-                <ul className="mt-3 divide-y divide-white/[0.06]">
+                <ul className="mt-3 divide-y divide-fg/[0.06]">
                   {floor.map((tb) => {
                     const s = STATE[tb.state]
                     return (
@@ -234,43 +233,42 @@ export default function AdminTables() {
                         <button
                           type="button"
                           onClick={() => setHighlightId(tb.id)}
-                          className={`flex w-full items-center gap-2 rounded-lg px-1 py-3 text-start sm:gap-3 transition hover:bg-white/[0.04] ${tb.id === highlightId ? 'bg-white/[0.05]' : ''}`}
+                          className={`flex w-full items-center gap-2 rounded-lg px-1 py-3 text-start sm:gap-3 transition hover:bg-fg/[0.04] ${tb.id === highlightId ? 'bg-fg/[0.05]' : ''}`}
                         >
                           <span className={`h-3 w-3 rounded-full ${s.dot}`} />
-                          <span className="w-[62px] text-sm text-white">{tableLabel(tb.id)}</span>
-                          <span className="flex w-9 items-center gap-1 text-xs text-white/55">
+                          <span className="w-[62px] text-sm text-fg">{tableLabel(tb.id)}</span>
+                          <span className="flex w-9 items-center gap-1 text-xs text-fg/55">
                             <UsersRound size={13} /> {tb.seats}
                           </span>
                           <span className={`min-w-[84px] rounded-full px-2 py-1 text-center sm:min-w-[92px] sm:px-3 text-xs font-medium ${s.badge}`}>{t(s.labelKey)}</span>
-                          <span className="min-w-0 flex-1 truncate text-end text-xs text-white/45">
+                          <span className="min-w-0 flex-1 truncate text-end text-xs text-fg/45">
                             {tb.order ? clockTime(tb.order.createdAt, lang) : ''}
                           </span>
-                          <ChevronRight size={15} className="text-white/45 rtl:-scale-x-100" />
+                          <ChevronRight size={15} className="text-fg/45 rtl:-scale-x-100" />
                         </button>
                       </li>
                     )
                   })}
-                  {floor.length === 0 && <li className="py-8 text-center text-sm text-white/40">{t('admin.tables.empty')}</li>}
+                  {floor.length === 0 && <li className="py-8 text-center text-sm text-fg/40">{t('admin.tables.empty')}</li>}
                 </ul>
 
                 {homeLink && (
                   <div className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-amber-500/30 bg-amber-500/[0.05] px-3 py-3">
                     <span className="h-3 w-3 rounded-full bg-amber-500" />
-                    <span className="flex-1 text-sm text-white">{t('common.toHome')}</span>
-                    <span className="text-xs text-white/55">{t('admin.tables.inProgress', { count: homeLink.openOrders })}</span>
+                    <span className="flex-1 text-sm text-fg">{t('common.toHome')}</span>
+                    <span className="text-xs text-fg/55">{t('admin.tables.inProgress', { count: homeLink.openOrders })}</span>
                   </div>
                 )}
 
                 {deliveryLink && (
                   <div className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-sky-500/30 bg-sky-500/[0.05] px-3 py-3">
                     <span className="h-3 w-3 rounded-full bg-sky-500" />
-                    <span className="flex-1 text-sm text-white">{t('common.delivery')}</span>
-                    <span className="text-xs text-white/55">{t('admin.tables.inProgress', { count: deliveryLink.openOrders })}</span>
+                    <span className="flex-1 text-sm text-fg">{t('common.delivery')}</span>
+                    <span className="text-xs text-fg/55">{t('admin.tables.inProgress', { count: deliveryLink.openOrders })}</span>
                   </div>
                 )}
               </Card>
 
-              <VibesCard className="min-h-[200px]" />
             </div>
           </div>
         </>
@@ -310,13 +308,13 @@ function Floor({ tables, positionOf, highlightId, onMove, onDrop, onMenu, menu, 
     <div
       ref={ref}
       dir="ltr" // the floor plan is a physical map: saved positions never mirror
-      className="relative h-[640px] select-none max-md:min-w-[760px] overflow-hidden rounded-xl border border-white/[0.1]"
+      className="relative h-[640px] select-none max-md:min-w-[760px] overflow-hidden rounded-xl border border-fg/[0.1]"
       style={{
-        // Dark tiled floor
-        backgroundColor: '#121214',
+        // Light tiled floor
+        backgroundColor: '#f8fafc',
         backgroundImage:
-          'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px), radial-gradient(circle at 50% 70%, rgba(255,255,255,0.04), transparent 65%)',
-        backgroundSize: '56px 56px, 56px 56px, 100% 100%',
+          'linear-gradient(rgba(15,23,42,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.05) 1px, transparent 1px)',
+        backgroundSize: '56px 56px',
       }}
     >
       <Kitchen />
@@ -336,7 +334,7 @@ function Floor({ tables, positionOf, highlightId, onMove, onDrop, onMenu, menu, 
 
       {/* Entrance */}
       <div className="pointer-events-none absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
-        <span className="mb-1 text-[11px] tracking-widest text-white/55">↑ {t('admin.tables.entrance')}</span>
+        <span className="mb-1 text-[11px] tracking-widest text-fg/55">↑ {t('admin.tables.entrance')}</span>
         <div className="h-[10px] w-40 rounded-t-md border border-b-0 border-amber-700/60 bg-gradient-to-b from-[#7a5230] to-[#4b2f19]" />
       </div>
 
@@ -353,7 +351,7 @@ function Kitchen() {
   const steel = 'linear-gradient(135deg, #c9ced6 0%, #8c929c 45%, #b7bcc5 100%)'
 
   return (
-    <div className="absolute inset-x-[3%] top-3 h-[150px] overflow-hidden rounded-lg border border-white/15 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+    <div className="absolute inset-x-[3%] top-3 h-[150px] overflow-hidden rounded-lg border border-fg/15 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
       {/* Tiled wall */}
       <div
         className="absolute inset-0"
@@ -368,7 +366,7 @@ function Kitchen() {
       <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/40" />
 
       {/* Sign */}
-      <div className="absolute left-1/2 top-1.5 -translate-x-1/2 rounded bg-[#1b1b1e] px-3 py-0.5 text-[10px] font-bold tracking-[0.35em] text-white/85 shadow">
+      <div className="absolute left-1/2 top-1.5 -translate-x-1/2 rounded bg-[#f1f5f9] px-3 py-0.5 text-[10px] font-bold tracking-[0.35em] text-fg/85 shadow">
         {t('admin.tables.kitchen')}
       </div>
 
@@ -386,7 +384,7 @@ function Kitchen() {
       <div className="absolute bottom-[26px] left-[16%] h-[62px] w-[26%] rounded-md border border-black/30" style={{ background: steel }}>
         <div className="grid h-[30px] grid-cols-4 gap-1.5 px-2 pt-2">
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="relative aspect-square rounded-full border-2 border-[#2a2a2e] bg-[#1a1a1d]">
+            <span key={i} className="relative aspect-square rounded-full border-2 border-[#2a2a2e] bg-[#f1f5f9]">
               <span className={`absolute inset-[3px] rounded-full ${i === 1 || i === 2 ? 'bg-orange-500/80 shadow-[0_0_10px_rgba(255,120,0,0.9)]' : 'bg-transparent'}`} />
             </span>
           ))}
@@ -415,7 +413,7 @@ function Kitchen() {
       {/* Pass-through window (lit) */}
       <div className="absolute bottom-[26px] right-3 h-[70px] w-[13%] rounded-md border-2 border-[#4a3320] bg-gradient-to-b from-amber-300/90 to-amber-600/70 shadow-[0_0_24px_rgba(255,170,60,0.55)]">
         <div className="absolute inset-x-0 bottom-1 mx-auto h-2 w-3/4 rounded-sm bg-black/25" />
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] font-semibold tracking-wider text-amber-200">{t('admin.tables.pass')}</span>
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] font-semibold tracking-wider text-amber-700">{t('admin.tables.pass')}</span>
       </div>
 
       {/* Counter edge + floor line */}
@@ -511,7 +509,7 @@ function DraggableTable({ table, pos, highlighted, floorRef, onMove, onDrop, onM
     >
       {/* Soft shadow on the floor */}
       <span
-        className="absolute rounded-full bg-black/50 blur-md"
+        className="absolute rounded-full bg-black/15 blur-md"
         style={{ left: (box - size) / 2 - 4, top: (box - size) / 2 + 8, width: size + 8, height: size, borderRadius: round ? 999 : 14 }}
       />
 
@@ -583,32 +581,32 @@ function TableMenu({ table, busy, onSeats, onStatus, onRemove, onClose }) {
     <div
       ref={ref}
       onPointerDown={(e) => e.stopPropagation()}
-      className="fade-up rounded-xl border border-white/12 bg-[#151518] p-3 shadow-2xl shadow-black/70"
+      className="fade-up rounded-xl border border-fg/12 bg-[#f1f5f9] p-3 shadow-2xl shadow-black/70"
     >
       <div className="flex items-center justify-between px-1 pb-2">
-        <span className="text-sm font-semibold text-white">{tableLabel(table.id)}</span>
+        <span className="text-sm font-semibold text-fg">{tableLabel(table.id)}</span>
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${s.badge}`}>{t(s.labelKey)}</span>
       </div>
 
-      <div className="flex items-center justify-between rounded-lg bg-white/[0.05] px-3 py-2">
-        <span className="text-xs text-white/70">{t('admin.tables.places')}</span>
+      <div className="flex items-center justify-between rounded-lg bg-fg/[0.05] px-3 py-2">
+        <span className="text-xs text-fg/70">{t('admin.tables.places')}</span>
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             disabled={busy || table.seats <= 1}
             onClick={() => onSeats(table.seats - 1)}
             aria-label={t('admin.tables.fewerPlaces')}
-            className="flex h-7 w-7 items-center justify-center rounded-md bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-30"
+            className="flex h-7 w-7 items-center justify-center rounded-md bg-fg/10 text-fg transition hover:bg-fg/20 disabled:opacity-30"
           >
             <Minus size={14} />
           </button>
-          <span className="w-5 text-center text-sm font-semibold text-white">{table.seats}</span>
+          <span className="w-5 text-center text-sm font-semibold text-fg">{table.seats}</span>
           <button
             type="button"
             disabled={busy || table.seats >= 20}
             onClick={() => onSeats(table.seats + 1)}
             aria-label={t('admin.tables.morePlaces')}
-            className="flex h-7 w-7 items-center justify-center rounded-md bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-30"
+            className="flex h-7 w-7 items-center justify-center rounded-md bg-fg/10 text-fg transition hover:bg-fg/20 disabled:opacity-30"
           >
             <Plus size={14} />
           </button>
@@ -628,7 +626,7 @@ function TableMenu({ table, busy, onSeats, onStatus, onRemove, onClose }) {
               disabled={busy}
               onClick={() => onStatus(value)}
               className={`rounded-lg px-3 py-1.5 text-start text-xs transition ${
-                table.override === value ? 'bg-[#d9151f] text-white' : 'text-white/80 hover:bg-white/[0.08]'
+                table.override === value ? 'bg-[#ff5838] text-white' : 'text-fg/80 hover:bg-fg/[0.08]'
               }`}
             >
               {label}
@@ -642,7 +640,7 @@ function TableMenu({ table, busy, onSeats, onStatus, onRemove, onClose }) {
         type="button"
         disabled={busy || table.state === 'occupied'}
         onClick={onRemove}
-        className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-red-400 transition hover:bg-red-500/10 disabled:opacity-35"
+        className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-red-600 transition hover:bg-red-500/10 disabled:opacity-35"
       >
         <Trash2 size={14} /> {t('admin.tables.removeTable')}
       </button>
@@ -720,29 +718,29 @@ function LinksModal({ tables, onClose }) {
 
   return (
     <Modal wide title={t('admin.tables.linksTitle')} subtitle={t('admin.tables.linksSubtitle')} onClose={onClose}>
-      <ul className="divide-y divide-white/[0.06]">
+      <ul className="divide-y divide-fg/[0.06]">
         {rows.map((row) => (
           <li key={row.key} className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${qr?.key === row.key ? '' : 'sm:flex-nowrap'}`}>
-            <span className={`w-[110px] shrink-0 rounded-lg px-3 py-1 text-center text-xs font-semibold text-white ${row.key === 'delivery' ? 'bg-[#0b3f8f]' : row.special ? 'bg-[#8a4b0f]' : 'bg-[#5a0b10]'}`}>
+            <span className={`w-[110px] shrink-0 rounded-lg px-3 py-1 text-center text-xs font-semibold ${row.key === 'delivery' ? 'bg-sky-100 text-sky-700' : row.special ? 'bg-amber-100 text-amber-700' : 'bg-[#fff1ed] text-[#c93a1b]'}`}>
               {row.label}
             </span>
-            <button type="button" onClick={() => showQr(row)} aria-expanded={qr?.key === row.key} className="order-last min-w-0 basis-full truncate text-start text-xs text-white/55 underline-offset-2 hover:text-white hover:underline sm:order-none sm:flex-1 sm:basis-auto">
+            <button type="button" onClick={() => showQr(row)} aria-expanded={qr?.key === row.key} className="order-last min-w-0 basis-full truncate text-start text-xs text-fg/55 underline-offset-2 hover:text-fg hover:underline sm:order-none sm:flex-1 sm:basis-auto">
               {window.location.origin}{row.path}
             </button>
-            {row.special && <span className="hidden text-[11px] text-amber-400/80 sm:block">{t(row.note || 'admin.tables.noTableOrders')}</span>}
-            <button type="button" onClick={() => showQr(row)} aria-label={`QR ${row.label}`} className="ms-auto flex items-center gap-1.5 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs text-white transition hover:bg-white/[0.14] sm:ms-0">
+            {row.special && <span className="hidden text-[11px] text-amber-600/80 sm:block">{t(row.note || 'admin.tables.noTableOrders')}</span>}
+            <button type="button" onClick={() => showQr(row)} aria-label={`QR ${row.label}`} className="ms-auto flex items-center gap-1.5 rounded-lg bg-fg/[0.07] px-3 py-1.5 text-xs text-fg transition hover:bg-fg/[0.14] sm:ms-0">
               <QrCode size={13} /> QR
             </button>
-            <button type="button" onClick={() => copy(row)} className="flex items-center gap-1.5 sm:ms-0 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs text-white transition hover:bg-white/[0.14]">
+            <button type="button" onClick={() => copy(row)} className="flex items-center gap-1.5 sm:ms-0 rounded-lg bg-fg/[0.07] px-3 py-1.5 text-xs text-fg transition hover:bg-fg/[0.14]">
               <Copy size={13} /> {copied === row.key ? t('admin.tables.copied') : t('admin.tables.copy')}
             </button>
-            <a href={row.path} target="_blank" rel="noreferrer" aria-label={t('admin.tables.open', { label: row.label })} className="text-white/50 hover:text-white">
+            <a href={row.path} target="_blank" rel="noreferrer" aria-label={t('admin.tables.open', { label: row.label })} className="text-fg/50 hover:text-fg">
               <ExternalLink size={15} className="rtl:-scale-x-100" />
             </a>
             {qr?.key === row.key && (
               <div className="order-last flex basis-full flex-col items-center gap-3 py-2">
                 <img src={qr.image} alt={`QR ${row.label}`} className="h-52 w-52 rounded-xl bg-white p-1" />
-                <a href={qr.image} download={`qr-${row.key}.png`} className="flex items-center gap-2 rounded-xl bg-[#d9151f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#f0222c]">
+                <a href={qr.image} download={`qr-${row.key}.png`} className="flex items-center gap-2 rounded-xl bg-[#ff5838] px-4 py-2 text-sm font-semibold text-white hover:bg-[#ff5838]">
                   <Download size={15} /> {t('admin.tables.downloadQr')}
                 </a>
               </div>

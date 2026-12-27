@@ -45,6 +45,8 @@
   --color-maroon-soft: #5c0d10;
   --color-cream: #f6f4f0;
   --color-line: #3a3a3d;
+  /* dashboard text, borders and hover tints */
+  --color-fg: #0f172a;
 }
 
 html,
@@ -94,17 +96,23 @@ body {
    the whole dashboard at once.
    ------------------------------------------------------------------------- */
 .admin-theme {
-  --color-ink: #09090b;
-  --color-panel: #0f0f12;
-  --color-panel-light: #17171b;
-  --color-line: #232328;
-  --color-cream: #f5f5f6;
+  --color-ink: #f8fafc;
+  --color-panel: #ffffff;
+  --color-panel-light: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-cream: #0f172a;
 
-  --color-maroon: #d9151f;
-  --color-maroon-bright: #f0222c;
-  --color-maroon-soft: #5a0b10;
+  --color-maroon: #ff5838;
+  --color-maroon-bright: #e8431f;
+  --color-maroon-soft: #ffe4de;
 
   font-family: "Inter", "Poppins", system-ui, sans-serif;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+body:has(.admin-theme) {
+  background-color: #f8fafc;
 }
 
 .admin-theme .font-script {
@@ -115,7 +123,7 @@ body {
 /* Thin dark scrollbars inside dashboard panels */
 .admin-theme * {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a30 transparent;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
 /* Form fields used by the dashboard dialogs */
@@ -131,10 +139,10 @@ body {
   transition: border-color 0.15s, background 0.15s;
 }
 .admin-theme .input::placeholder {
-  color: rgb(245 245 246 / 0.3);
+  color: #94a3b8;
 }
 .admin-theme .input:focus {
-  border-color: rgb(240 34 44 / 0.7);
+  border-color: #ff5838;
 }
 
 /* The "Call waiter" bell gives a small shake now and then so it is easy to spot. */

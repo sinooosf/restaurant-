@@ -1053,6 +1053,21 @@ router.get('/overview', async (req, res, next) => {
       return hours
     }
 
+    // How many orders came from a table, from home and for delivery, and how
+    // many dishes were sold.
+    const mix = await pool.query(
+      `SELECT COUNT(*) FILTER (WHERE table_id NOT IN ($3, $4))::int AS "table",
+              COUNT(*) FILTER (WHERE table_id = $3)::int AS home,
+              COUNT(*) FILTER (WHERE table_id = $4)::int AS delivery
+         FROM orders WHERE created_at >= $1 AND created_at < $2 AND status <> 'cancelled'`,
+      [start, end, HOME_TABLE_ID, DELIVERY_TABLE_ID],
+    )
+    const sold = async (from, to) => (await pool.query(
+      `SELECT COALESCE(SUM(oi.quantity), 0)::int AS n FROM order_items oi JOIN orders o ON o.id = oi.order_id
+        WHERE o.created_at >= $1 AND o.created_at < $2 AND o.status <> 'cancelled'`,
+      [from, to],
+    )).rows[0].n
+
     const [current, previous, hoursNow, hoursPrev] = await Promise.all([
       totals(start, end),
       totals(prevStart, start),
@@ -1091,8 +1106,9 @@ router.get('/overview', async (req, res, next) => {
     res.json({
       range,
       nowHour,
-      current,
-      previous,
+      current: { ...current, items: await sold(start, end) },
+      previous: { ...previous, items: await sold(prevStart, start) },
+      byType: mix.rows[0],
       popular: top.rows[0] || null,
       topItems: top.rows,
       hourly: { current: hoursNow, previous: hoursPrev },

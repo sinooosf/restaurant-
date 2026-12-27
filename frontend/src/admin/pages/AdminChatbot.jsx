@@ -22,7 +22,7 @@ import { quickPrompts, answer } from '../assistant'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { translate } from '../../i18n/translate'
 
-const AVATAR = '/bot.png'
+const AVATAR = '/redcat.png'
 
 // ChefBot "types" for a moment before answering, like a person would: the
 // three dots show while it works, and a longer answer takes a little longer.
@@ -44,10 +44,10 @@ const DOTS = {
   ready: 'bg-violet-500',
   completed: 'bg-zinc-400',
   cancelled: 'bg-red-600',
-  occupied: 'bg-[#f0222c]',
+  occupied: 'bg-[#ff5838]',
   available: 'bg-emerald-500',
   cleaning: 'bg-amber-500',
-  neutral: 'bg-white/40',
+  neutral: 'bg-fg/40',
 }
 
 // id -> icon; the titles, subtitles and questions come from the language files.
@@ -107,7 +107,7 @@ export default function AdminChatbot() {
     <div className="space-y-6 xl:flex xl:h-[calc(100dvh-4rem)] xl:flex-col xl:space-y-0 xl:gap-6">
       <PageTop
         icon={
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#d9151f] text-white">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ff5838] text-white">
             <Bot size={28} />
           </span>
         }
@@ -118,18 +118,18 @@ export default function AdminChatbot() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_370px]">
         {/* Chat */}
         <Card className="flex h-[70dvh] min-h-[480px] flex-col overflow-hidden xl:h-full xl:min-h-0">
-          <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex items-center justify-between border-b border-fg/[0.07] px-4 py-3 sm:px-6 sm:py-4">
             <div className="flex items-center gap-3 sm:gap-4">
               <img src={AVATAR} alt="" className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-white object-contain" />
               <div>
-                <p className="text-xl font-semibold text-white">ChefBot</p>
-                <p className="flex items-center gap-1.5 text-xs text-white/65">
+                <p className="text-xl font-semibold text-fg">ChefBot</p>
+                <p className="flex items-center gap-1.5 text-xs text-fg/65">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" /> {t('admin.chatbot.online')}
                 </p>
               </div>
             </div>
-            <span className="hidden items-center gap-2 rounded-full bg-white/[0.05] px-4 py-2 text-xs text-white/85 sm:flex">
-              <Sparkles size={14} className="text-[#f0222c]" /> {t('admin.chatbot.alwaysHere')}
+            <span className="hidden items-center gap-2 rounded-full bg-fg/[0.05] px-4 py-2 text-xs text-fg/85 sm:flex">
+              <Sparkles size={14} className="text-[#ff5838]" /> {t('admin.chatbot.alwaysHere')}
             </span>
           </div>
 
@@ -141,9 +141,9 @@ export default function AdminChatbot() {
             {thinking && (
               <div className="flex items-end gap-3">
                 <img src={AVATAR} alt="" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
-                <div className="flex gap-1.5 rounded-2xl bg-[#1a1a1e] px-5 py-4">
+                <div className="flex gap-1.5 rounded-2xl bg-[#f1f5f9] px-5 py-4">
                   {[0, 1, 2].map((i) => (
-                    <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-white/50" style={{ animationDelay: `${i * 0.15}s` }} />
+                    <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-fg/50" style={{ animationDelay: `${i * 0.15}s` }} />
                   ))}
                 </div>
               </div>
@@ -155,22 +155,22 @@ export default function AdminChatbot() {
               e.preventDefault()
               send(draft)
             }}
-            className="flex items-center gap-2 border-t border-white/[0.07] px-3 py-3 sm:gap-3 sm:px-5 sm:py-4"
+            className="flex items-center gap-2 border-t border-fg/[0.07] px-3 py-3 sm:gap-3 sm:px-5 sm:py-4"
           >
             <div className="relative flex-1">
-              <Sparkles size={16} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-white/40" />
+              <Sparkles size={16} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-fg/40" />
               <input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder={t('admin.chatbot.placeholder')}
-                className="h-12 w-full rounded-full border border-white/[0.09] bg-[#121215] ps-11 pe-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#f0222c]/60"
+                className="h-12 w-full rounded-full border border-fg/[0.09] bg-white ps-11 pe-4 text-sm text-fg outline-none placeholder:text-fg/35 focus:border-[#ff5838]/60"
               />
             </div>
             <button
               type="submit"
               disabled={!draft.trim() || thinking}
               aria-label={t('admin.chatbot.send')}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#d9151f] text-white shadow-[0_6px_20px_rgba(217,21,31,0.4)] transition hover:bg-[#f0222c] disabled:opacity-50"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#ff5838] text-white shadow-[0_6px_20px_rgba(217,21,31,0.4)] transition hover:bg-[#ff5838] disabled:opacity-50"
             >
               <Send size={18} className="rtl:-scale-x-100" />
             </button>
@@ -187,16 +187,16 @@ export default function AdminChatbot() {
                   key={id}
                   type="button"
                   onClick={() => send(prompts[id])}
-                  className="flex w-full items-center gap-4 rounded-xl bg-white/[0.04] px-4 py-3.5 text-start transition hover:bg-white/[0.08]"
+                  className="flex w-full items-center gap-4 rounded-xl bg-fg/[0.04] px-4 py-3.5 text-start transition hover:bg-fg/[0.08]"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#5a0b10] text-[#ff4650]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff1ed] text-[#ff5838]">
                     <Icon size={20} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-white">{t(`admin.chatbot.qa.${id}`)}</span>
-                    <span className="block text-xs text-white/50">{t(`admin.chatbot.qa.${id}Sub`)}</span>
+                    <span className="block text-sm font-medium text-fg">{t(`admin.chatbot.qa.${id}`)}</span>
+                    <span className="block text-xs text-fg/50">{t(`admin.chatbot.qa.${id}Sub`)}</span>
                   </span>
-                  <ChevronRight size={16} className="text-white/60 rtl:-scale-x-100" />
+                  <ChevronRight size={16} className="text-fg/60 rtl:-scale-x-100" />
                 </button>
               ))}
             </div>
@@ -206,12 +206,12 @@ export default function AdminChatbot() {
             <img src={AVATAR} alt="" className="h-16 w-16 shrink-0 rounded-full bg-white object-contain" />
             <div>
               <div className="flex items-center gap-3">
-                <p className="text-sm font-semibold text-white">{t('admin.chatbot.statusTitle')}</p>
-                <span className="flex items-center gap-1.5 text-xs text-emerald-400">
+                <p className="text-sm font-semibold text-fg">{t('admin.chatbot.statusTitle')}</p>
+                <span className="flex items-center gap-1.5 text-xs text-emerald-600">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> {t('admin.chatbot.online')}
                 </span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-white/50">
+              <p className="mt-1 text-xs leading-relaxed text-fg/50">
                 {t('admin.chatbot.statusText')}
               </p>
             </div>
@@ -227,9 +227,9 @@ function Bubble({ message, onNavigate }) {
   if (message.from === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[88%] rounded-2xl rounded-ee-sm bg-[#c4121c] px-4 py-3 sm:max-w-[78%] sm:px-5 text-sm text-white">
+        <div className="max-w-[88%] rounded-2xl rounded-ee-sm bg-[#e8431f] px-4 py-3 sm:max-w-[78%] sm:px-5 text-sm text-white">
           <p>{message.text}</p>
-          <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-white/70">
+          <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-fg/70">
             {message.time} <CheckCheck size={13} />
           </p>
         </div>
@@ -240,13 +240,13 @@ function Bubble({ message, onNavigate }) {
   return (
     <div className="flex items-end gap-3">
       <img src={AVATAR} alt="" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
-      <div className="min-w-0 max-w-[85%] rounded-2xl rounded-es-sm bg-[#1a1a1e] px-4 py-3.5 sm:max-w-[78%] sm:px-5 text-sm text-white/95">
+      <div className="min-w-0 max-w-[85%] rounded-2xl rounded-es-sm bg-[#f1f5f9] px-4 py-3.5 sm:max-w-[78%] sm:px-5 text-sm text-fg/95">
         <p className="whitespace-pre-line leading-relaxed">{message.text}</p>
 
         {message.bullets?.length > 0 && (
           <ul className="mt-3 space-y-2">
             {message.bullets.map((b, i) => (
-              <li key={i} className="flex items-center gap-2.5 text-white/90">
+              <li key={i} className="flex items-center gap-2.5 text-fg/90">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOTS[b.tone] || DOTS.neutral}`} />
                 {b.label}
               </li>
@@ -254,7 +254,7 @@ function Bubble({ message, onNavigate }) {
           </ul>
         )}
 
-        {message.footer && <p className="mt-3 font-semibold text-white">{message.footer}</p>}
+        {message.footer && <p className="mt-3 font-semibold text-fg">{message.footer}</p>}
 
         {message.actions?.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -263,7 +263,7 @@ function Bubble({ message, onNavigate }) {
                 key={a.label}
                 type="button"
                 onClick={() => onNavigate(a.to)}
-                className="rounded-full border border-[#d9151f]/60 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#d9151f]/20"
+                className="rounded-full border border-[#ff5838]/60 px-3.5 py-1.5 text-xs font-medium text-fg transition hover:bg-[#ff5838]/20"
               >
                 {a.label} <span className="inline-block rtl:-scale-x-100">→</span>
               </button>
@@ -271,7 +271,7 @@ function Bubble({ message, onNavigate }) {
           </div>
         )}
 
-        <p className="mt-1.5 text-end text-[11px] text-white/40">{message.time}</p>
+        <p className="mt-1.5 text-end text-[11px] text-fg/40">{message.time}</p>
       </div>
     </div>
   )

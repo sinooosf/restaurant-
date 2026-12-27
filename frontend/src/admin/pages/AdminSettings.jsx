@@ -4,6 +4,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 import { useAdminAuth } from '../AdminAuthContext'
 import { adminSaveSettings, adminUploadImage, fetchSettings, resolveImage } from '../../services/api'
 import { setSettings } from '../../data/settings'
+import { brandLogo } from '../brand'
 import { prepareImage } from '../../utils/prepareImage'
 import { Card, ErrorBanner, Field, GhostButton, PageTop, PrimaryButton, Spinner } from '../components/ui'
 
@@ -75,33 +76,33 @@ export default function AdminSettings() {
         <form onSubmit={save} className="space-y-4">
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="space-y-4 p-5">
-              <h2 className="text-base font-semibold text-white">{t('admin.settings.brand')}</h2>
+              <h2 className="text-base font-semibold text-fg">{t('admin.settings.brand')}</h2>
               {input('name', 60)}
               {input('tagline', 80)}
               <div>
-                <span className="mb-1.5 block text-xs font-medium text-white/55">{t('admin.settings.logo')}</span>
+                <span className="mb-1.5 block text-xs font-medium text-fg/55">{t('admin.settings.logo')}</span>
                 <div className="flex flex-wrap items-center gap-3">
-                  <img src={form.logo} alt="" className="h-20 w-20 rounded-xl border border-white/10 bg-white/5 object-contain p-1" />
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white hover:bg-white/5">
+                  <img src={brandLogo(form.logo)} alt="" className="h-20 w-20 rounded-xl border border-fg/10 bg-fg/5 object-contain p-1" />
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-fg/15 px-4 py-2.5 text-sm text-fg hover:bg-fg/5">
                     <Upload size={15} /> {t('admin.settings.upload')}
                     <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={chooseLogo} />
                   </label>
                   {form.logo !== '/logo.png' && <GhostButton onClick={() => change('logo', '/logo.png')}>{t('admin.settings.reset')}</GhostButton>}
                 </div>
-                <p className="mt-1 text-[11px] text-white/30">{t('admin.settings.logoHint')}</p>
+                <p className="mt-1 text-[11px] text-fg/30">{t('admin.settings.logoHint')}</p>
               </div>
             </Card>
 
             <Card className="space-y-4 p-5">
-              <h2 className="text-base font-semibold text-white">{t('admin.settings.contact')}</h2>
-              <p className="text-xs text-white/45">{t('admin.settings.contactHint')}</p>
+              <h2 className="text-base font-semibold text-fg">{t('admin.settings.contact')}</h2>
+              <p className="text-xs text-fg/45">{t('admin.settings.contactHint')}</p>
               {CONTACT.map((key) => input(key, key === 'address' ? 200 : key === 'phone' ? 40 : 120))}
             </Card>
           </div>
 
           <div className="flex items-center gap-3">
             <PrimaryButton type="submit" disabled={busy}>{busy ? t('admin.settings.saving') : t('admin.settings.save')}</PrimaryButton>
-            {saved && <span role="status" className="text-sm text-emerald-400">{t('admin.settings.saved')}</span>}
+            {saved && <span role="status" className="text-sm text-emerald-600">{t('admin.settings.saved')}</span>}
           </div>
         </form>
       )}

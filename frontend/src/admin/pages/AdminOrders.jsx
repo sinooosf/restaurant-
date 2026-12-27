@@ -152,7 +152,7 @@ export default function AdminOrders() {
   return (
     <div className="space-y-6">
       <PageTop
-        icon={<ClipboardList size={34} className="text-[#f0222c]" />}
+        icon={<ClipboardList size={34} className="text-[#ff5838]" />}
         title={t('admin.orders.title')}
         subtitle={t('admin.orders.subtitle')}
         range={range}
@@ -184,19 +184,19 @@ export default function AdminOrders() {
 
                 <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
                   <div className="relative w-full min-w-0 sm:w-auto sm:min-w-[200px] sm:max-w-[330px] sm:flex-1">
-                    <Search size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-white/45" />
+                    <Search size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-fg/45" />
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder={t('admin.orders.searchPlaceholder')}
-                      className="h-11 w-full rounded-xl border border-white/[0.09] bg-[#121215] ps-10 pe-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#f0222c]/60"
+                      className="h-11 w-full rounded-xl border border-fg/[0.09] bg-white ps-10 pe-3 text-sm text-fg outline-none placeholder:text-fg/35 focus:border-[#ff5838]/60"
                     />
                   </div>
                   <Dropdown
                     value={status}
                     onChange={setStatus}
                     options={statusFilter}
-                    icon={<Funnel size={15} className="text-white/70" />}
+                    icon={<Funnel size={15} className="text-fg/70" />}
                     className="w-full sm:w-[160px]"
                   />
                 </div>
@@ -205,7 +205,7 @@ export default function AdminOrders() {
               {/* Phones: one card per order */}
               <ul className="mt-4 space-y-3 md:hidden">
                 {rows.length === 0 && (
-                  <li className="py-12 text-center text-sm text-white/40">
+                  <li className="py-12 text-center text-sm text-fg/40">
                     {data.orders.length === 0 ? t('admin.orders.empty') : t('admin.orders.noMatch')}
                   </li>
                 )}
@@ -213,18 +213,18 @@ export default function AdminOrders() {
                   <li
                     key={order.id}
                     onClick={() => setSelected(order)}
-                    className="cursor-pointer rounded-2xl border border-white/[0.07] bg-[#0b0b0d] p-3.5 transition active:bg-white/[0.04]"
+                    className="cursor-pointer rounded-2xl border border-fg/[0.07] bg-white p-3.5 transition active:bg-fg/[0.04]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className="font-semibold text-white">#{orderNumber(order)}</span>
+                        <span className="font-semibold text-fg">#{orderNumber(order)}</span>
                         <TablePill tableId={order.tableId} />
                       </div>
                       <StatusBadge status={order.status} />
                     </div>
-                    <p className="mt-2.5 text-sm text-white/80">{itemsSummary(order, 2, lang)}</p>
+                    <p className="mt-2.5 text-sm text-fg/80">{itemsSummary(order, 2, lang)}</p>
                     {order.type === 'delivery' && (
-                      <p className="mt-1.5 flex items-start gap-1.5 text-xs text-sky-200/90">
+                      <p className="mt-1.5 flex items-start gap-1.5 text-xs text-sky-700/90">
                         <Truck size={13} className="mt-0.5 shrink-0" />
                         <span className="line-clamp-2 whitespace-pre-line">
                           <bdi dir="ltr">{order.phone}</bdi> · {order.address}
@@ -232,21 +232,21 @@ export default function AdminOrders() {
                       </p>
                     )}
                     {order.note && (
-                      <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-200/90">
+                      <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-700/90">
                         <StickyNote size={13} className="mt-0.5 shrink-0" />
                         <span className="line-clamp-2 whitespace-pre-line">{order.note}</span>
                       </p>
                     )}
                     <div className="mt-3 flex items-center justify-between gap-2">
                       <div>
-                        <p className="font-semibold text-white">{money(order.total, lang)}</p>
-                        <p className="text-xs text-white/50">{clockTime(order.createdAt, lang)}</p>
+                        <p className="font-semibold text-fg">{money(order.total, lang)}</p>
+                        <p className="text-xs text-fg/50">{clockTime(order.createdAt, lang)}</p>
                       </div>
                       <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           onClick={() => setSelected(order)}
-                          className="rounded-lg bg-white/[0.07] px-4 py-2 text-xs font-medium text-white transition hover:bg-white/[0.13]"
+                          className="rounded-lg bg-fg/[0.07] px-4 py-2 text-xs font-medium text-fg transition hover:bg-fg/[0.13]"
                         >
                           {t('admin.orders.view')}
                         </button>
@@ -270,7 +270,7 @@ export default function AdminOrders() {
                     <col className="w-[112px]" />
                   </colgroup>
                   <thead>
-                    <tr className="border-b border-white/[0.07] text-[13px] text-white/50">
+                    <tr className="border-b border-fg/[0.07] text-[13px] text-fg/50">
                       {[['id', '#'], ['table', t('admin.orders.col.table')], ['items', t('admin.orders.col.items')], ['total', t('admin.orders.col.total')], ['status', t('admin.orders.col.status')], ['time', t('admin.orders.col.time')], ['actions', t('admin.orders.col.actions')]].map(([key, h]) => (
                         <th key={key} className={`pb-3 pe-3 font-normal ${key === 'time' ? 'hidden md:table-cell' : ''}`}>{h}</th>
                       ))}
@@ -279,7 +279,7 @@ export default function AdminOrders() {
                   <tbody>
                     {rows.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="py-16 text-center text-white/40">
+                        <td colSpan={7} className="py-16 text-center text-fg/40">
                           {data.orders.length === 0 ? t('admin.orders.empty') : t('admin.orders.noMatch')}
                         </td>
                       </tr>
@@ -288,23 +288,23 @@ export default function AdminOrders() {
                       <tr
                         key={order.id}
                         onClick={() => setSelected(order)}
-                        className="cursor-pointer border-b border-white/[0.05] transition hover:bg-white/[0.03] last:border-0"
+                        className="cursor-pointer border-b border-fg/[0.05] transition hover:bg-fg/[0.03] last:border-0"
                       >
-                        <td className="py-3.5 pe-3 font-medium text-white">#{orderNumber(order)}</td>
+                        <td className="py-3.5 pe-3 font-medium text-fg">#{orderNumber(order)}</td>
                         <td className="py-3.5 pe-3"><TablePill tableId={order.tableId} /></td>
-                        <td className="py-3.5 pe-3 text-white/85">
+                        <td className="py-3.5 pe-3 text-fg/85">
                           <p className="truncate">{itemsSummary(order, 2, lang)}</p>
                           <OrderExtras order={order} className="mt-1.5" />
                         </td>
-                        <td className="py-3.5 pe-3 text-white">{money(order.total, lang)}</td>
+                        <td className="py-3.5 pe-3 text-fg">{money(order.total, lang)}</td>
                         <td className="py-3.5 pe-3"><StatusBadge status={order.status} /></td>
-                        <td className="hidden py-3.5 pe-3 text-white/70 md:table-cell">{clockTime(order.createdAt, lang)}</td>
+                        <td className="hidden py-3.5 pe-3 text-fg/70 md:table-cell">{clockTime(order.createdAt, lang)}</td>
                         <td className="py-3.5">
                           <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                             <button
                               type="button"
                               onClick={() => setSelected(order)}
-                              className="rounded-lg bg-white/[0.07] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-white/[0.13]"
+                              className="rounded-lg bg-fg/[0.07] px-4 py-1.5 text-xs font-medium text-fg transition hover:bg-fg/[0.13]"
                             >
                               {t('admin.orders.view')}
                             </button>
@@ -317,7 +317,7 @@ export default function AdminOrders() {
                 </table>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-white/50">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-fg/50">
                 <span>
                   {filtered.length === 0
                     ? t('admin.orders.showingNone')
@@ -368,7 +368,7 @@ function Pagination({ page, pageCount, onChange }) {
           type="button"
           onClick={() => onChange(p)}
           className={`h-9 w-9 rounded-lg text-sm font-medium transition ${
-            p === page ? 'bg-[#e11d28] text-white' : 'text-white/65 hover:bg-white/[0.07]'
+            p === page ? 'bg-[#ff5838] text-white' : 'text-fg/65 hover:bg-fg/[0.07]'
           }`}
         >
           {p}
@@ -379,7 +379,7 @@ function Pagination({ page, pageCount, onChange }) {
         onClick={() => onChange(Math.max(1, page - 1))}
         disabled={page === 1}
         aria-label={t('admin.orders.prevPage')}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-white/65 hover:bg-white/[0.07] disabled:opacity-30"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-fg/65 hover:bg-fg/[0.07] disabled:opacity-30"
       >
         <ChevronLeft size={17} className="rtl:-scale-x-100" />
       </button>
@@ -388,7 +388,7 @@ function Pagination({ page, pageCount, onChange }) {
         onClick={() => onChange(Math.min(pageCount, page + 1))}
         disabled={page === pageCount}
         aria-label={t('admin.orders.nextPage')}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-white/65 hover:bg-white/[0.07] disabled:opacity-30"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-fg/65 hover:bg-fg/[0.07] disabled:opacity-30"
       >
         <ChevronRight size={17} className="rtl:-scale-x-100" />
       </button>
@@ -412,13 +412,13 @@ function RowMenu({ order, busy, onChange }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={t('admin.orders.moreActions', { id: orderNumber(order) })}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-white/65 transition hover:bg-white/[0.08] hover:text-white"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/65 transition hover:bg-fg/[0.08] hover:text-fg"
       >
         {busy ? <Spinner className="h-4 w-4" /> : <EllipsisVertical size={17} />}
       </button>
 
       {open && (
-        <div className="absolute end-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-xl border border-white/10 bg-[#141417] py-1 shadow-2xl shadow-black/60">
+        <div className="absolute end-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-xl border border-fg/10 bg-white py-1 shadow-2xl shadow-black/60">
           {next && canSetStatus(role, next.to) && (
             <MenuButton onClick={() => { setOpen(false); onChange(order, next.to) }}>{t(next.labelKey)}</MenuButton>
           )}
@@ -436,7 +436,7 @@ function MenuButton({ danger, children, ...props }) {
   return (
     <button
       type="button"
-      className={`block w-full px-4 py-2 text-start text-sm transition hover:bg-white/[0.06] ${danger ? 'text-red-400' : 'text-white/85'}`}
+      className={`block w-full px-4 py-2 text-start text-sm transition hover:bg-fg/[0.06] ${danger ? 'text-red-600' : 'text-fg/85'}`}
       {...props}
     >
       {children}
@@ -452,26 +452,26 @@ function OrderStatusPanel({ counts }) {
     <Card className="p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <CardTitle icon={<LifeBuoy size={24} />} title={t('admin.orders.statusPanel')} />
-        <span className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1 text-xs text-white/85">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#f0222c]" /> {t('admin.orders.live')}
+        <span className="flex items-center gap-1.5 rounded-full bg-fg/[0.06] px-3 py-1 text-xs text-fg/85">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff5838]" /> {t('admin.orders.live')}
         </span>
       </div>
 
-      <ul className="mt-4 divide-y divide-white/[0.06]">
+      <ul className="mt-4 divide-y divide-fg/[0.06]">
         {rows.map((key) => (
           <li key={key} className="flex items-center gap-3 py-2.5 text-sm">
             <span className={`h-[18px] w-[18px] rounded-full ${STATUS_META[key].dot}`} />
-            <span className="flex-1 text-white/90">{t(STATUS_META[key].labelKey)}</span>
-            <span className="font-medium text-white">{counts[key] || 0}</span>
+            <span className="flex-1 text-fg/90">{t(STATUS_META[key].labelKey)}</span>
+            <span className="font-medium text-fg">{counts[key] || 0}</span>
           </li>
         ))}
       </ul>
 
-      <div className="mt-4 flex items-center gap-3 border-t border-white/[0.07] pt-4">
-        <ChefHat size={34} className="text-[#f0222c]" strokeWidth={1.4} />
+      <div className="mt-4 flex items-center gap-3 border-t border-fg/[0.07] pt-4">
+        <ChefHat size={34} className="text-[#ff5838]" strokeWidth={1.4} />
         <div>
-          <p className="text-sm text-white/90">{t('admin.orders.tableToKitchen')}</p>
-          <p className="text-xs text-white/45">{t('admin.orders.keepGoing')}</p>
+          <p className="text-sm text-fg/90">{t('admin.orders.tableToKitchen')}</p>
+          <p className="text-xs text-fg/45">{t('admin.orders.keepGoing')}</p>
         </div>
       </div>
     </Card>
@@ -502,21 +502,21 @@ function RecentActivity({ orders }) {
       <CardTitle icon={<Zap size={24} fill="currentColor" />} title={t('admin.orders.recent')} />
 
       <ul className="mt-4 space-y-4">
-        {items.length === 0 && <li className="py-4 text-center text-sm text-white/40">{t('admin.orders.nothingYet')}</li>}
+        {items.length === 0 && <li className="py-4 text-center text-sm text-fg/40">{t('admin.orders.nothingYet')}</li>}
         {items.map(({ order, isNew, text }) => (
           <li key={order.id} className="flex items-center gap-3">
             <span
               className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${
-                isNew ? 'bg-[#d9151f]' : order.status === 'cancelled' ? 'bg-[#7d1117]' : order.status === 'completed' ? 'bg-[#2a2b31]' : 'bg-[#12a56b]'
+                isNew ? 'bg-[#ff5838]' : order.status === 'cancelled' ? 'bg-red-600' : order.status === 'completed' ? 'bg-slate-400' : 'bg-emerald-600'
               }`}
             >
               {isNew ? <ClipboardList size={19} /> : <Check size={19} />}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-white">{t('admin.orders.orderNo', { id: orderNumber(order) })}</p>
-              <p className="truncate text-xs text-white/50">{text}</p>
+              <p className="text-sm font-medium text-fg">{t('admin.orders.orderNo', { id: orderNumber(order) })}</p>
+              <p className="truncate text-xs text-fg/50">{text}</p>
             </div>
-            <span className="text-xs text-white/40">{clockTime(order.updatedAt, lang)}</span>
+            <span className="text-xs text-fg/40">{clockTime(order.updatedAt, lang)}</span>
           </li>
         ))}
       </ul>
@@ -538,42 +538,42 @@ function OrderModal({ order, busy, onChange, onClose }) {
     >
       <div className="flex items-center justify-between">
         <StatusBadge status={order.status} />
-        <span className="text-lg font-bold text-white">{money(order.total, lang)}</span>
+        <span className="text-lg font-bold text-fg">{money(order.total, lang)}</span>
       </div>
 
-      <ul className="mt-4 divide-y divide-white/[0.06] rounded-xl border border-white/[0.07] bg-white/[0.02]">
+      <ul className="mt-4 divide-y divide-fg/[0.06] rounded-xl border border-fg/[0.07] bg-fg/[0.02]">
         {order.items.map((item) => (
           <li key={`${item.id}-${item.unitPrice}`} className="flex items-center justify-between px-4 py-2.5 text-sm">
-            <span className="text-white/90">{item.quantity} × {item.name}</span>
-            <span className="text-white/60">{money(item.quantity * item.unitPrice, lang)}</span>
+            <span className="text-fg/90">{item.quantity} × {item.name}</span>
+            <span className="text-fg/60">{money(item.quantity * item.unitPrice, lang)}</span>
           </li>
         ))}
       </ul>
 
       {order.type === 'delivery' && (
         <div className="mt-4 rounded-xl border border-sky-400/30 bg-sky-400/10 px-4 py-3" data-testid="delivery-details">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sky-300">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sky-700">
             <Truck size={14} /> {t('admin.orders.deliveryDetails')}
           </p>
-          <p className="mt-2 text-xs text-white/55">{t('admin.orders.deliveryPhone')}</p>
+          <p className="mt-2 text-xs text-fg/55">{t('admin.orders.deliveryPhone')}</p>
           <a
             href={`tel:${String(order.phone).replace(/[^\d+]/g, '')}`}
             aria-label={t('admin.orders.callPhone', { phone: order.phone })}
-            className="text-sm font-semibold text-white underline decoration-white/30 underline-offset-2"
+            className="text-sm font-semibold text-fg underline decoration-white/30 underline-offset-2"
           >
             <bdi dir="ltr">{order.phone}</bdi>
           </a>
-          <p className="mt-2 text-xs text-white/55">{t('admin.orders.deliveryAddress')}</p>
-          <p className="whitespace-pre-line break-words text-sm text-white">{order.address}</p>
+          <p className="mt-2 text-xs text-fg/55">{t('admin.orders.deliveryAddress')}</p>
+          <p className="whitespace-pre-line break-words text-sm text-fg">{order.address}</p>
         </div>
       )}
 
       {order.note && (
         <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-300">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-700">
             <StickyNote size={14} /> {t('admin.orders.clientNote')}
           </p>
-          <p className="mt-1.5 whitespace-pre-line break-words text-sm text-white">{order.note}</p>
+          <p className="mt-1.5 whitespace-pre-line break-words text-sm text-fg">{order.note}</p>
         </div>
       )}
 
@@ -582,7 +582,7 @@ function OrderModal({ order, busy, onChange, onClose }) {
           <Printer size={16} /> {t('admin.orders.print')}
         </GhostButton>
         {canCancel && (
-          <GhostButton disabled={busy} onClick={() => onChange(order, 'cancelled')} className="!border-red-500/30 !text-red-300">
+          <GhostButton disabled={busy} onClick={() => onChange(order, 'cancelled')} className="!border-red-500/30 !text-red-700">
             {t('admin.orders.cancelOrder')}
           </GhostButton>
         )}

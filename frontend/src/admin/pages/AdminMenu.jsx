@@ -35,7 +35,6 @@ import {
   ErrorBanner,
   Field,
   GhostButton,
-  GoodFoodCard,
   Modal,
   PageTop,
   PrimaryButton,
@@ -48,12 +47,12 @@ import { prepareImage } from '../../utils/prepareImage'
 
 // Each category gets its own color badge (cycled).
 const BADGES = [
-  'bg-[#6b0f16] text-[#ffb3b8]',
-  'bg-[#8a4b0f] text-[#ffd9a8]',
-  'bg-[#3b2a8a] text-[#cfc5ff]',
-  'bg-[#0f5a3a] text-[#a8f0cd]',
-  'bg-[#0b3f8f] text-[#b7d3ff]',
-  'bg-[#0f5a63] text-[#a8eef5]',
+  'bg-[#fff1ed] text-[#c93a1b]',
+  'bg-amber-100 text-amber-700',
+  'bg-violet-100 text-violet-700',
+  'bg-emerald-100 text-emerald-700',
+  'bg-sky-100 text-sky-700',
+  'bg-teal-100 text-teal-700',
 ]
 
 const EMPTY_ITEM = {
@@ -260,19 +259,19 @@ export default function AdminMenu() {
             <Card className="p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative min-w-0 basis-full flex-1 sm:min-w-[200px] sm:basis-auto">
-                  <Search size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-white/45" />
+                  <Search size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-fg/45" />
                   <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={t('admin.menu.searchPlaceholder')}
-                    className="h-11 w-full rounded-xl border border-white/[0.09] bg-[#121215] ps-10 pe-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#f0222c]/60"
+                    className="h-11 w-full rounded-xl border border-fg/[0.09] bg-white ps-10 pe-3 text-sm text-fg outline-none placeholder:text-fg/35 focus:border-[#ff5838]/60"
                   />
                 </div>
                 <Dropdown
                   value={activeCategory}
                   onChange={setActiveCategory}
                   options={[{ value: 'all', label: t('admin.menu.allCategories') }, ...categories.map((c) => ({ value: c.id, label: categoryName(c) }))]}
-                  icon={<LayoutGrid size={16} className="text-white/70" />}
+                  icon={<LayoutGrid size={16} className="text-fg/70" />}
                   className="w-full sm:w-[190px]"
                   align="left"
                 />
@@ -298,8 +297,8 @@ export default function AdminMenu() {
                     onClick={() => setActiveCategory(c.id)}
                     className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition ${
                       activeCategory === c.id
-                        ? 'bg-[#e11d28] text-white'
-                        : 'bg-white/[0.06] text-white/75 hover:bg-white/[0.11]'
+                        ? 'bg-[#ff5838] text-white'
+                        : 'bg-fg/[0.06] text-fg/75 hover:bg-fg/[0.11]'
                     }`}
                   >
                     {c.id === 'all' ? c.name : categoryName(c)}
@@ -309,7 +308,7 @@ export default function AdminMenu() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {visible.length === 0 && (
-                  <p className="col-span-full py-16 text-center text-white/40">{t('admin.menu.noItems')}</p>
+                  <p className="col-span-full py-16 text-center text-fg/40">{t('admin.menu.noItems')}</p>
                 )}
 
                 {visible.map((item) => (
@@ -334,13 +333,13 @@ export default function AdminMenu() {
                   icon={<List size={22} />}
                   title={t('admin.menu.categories')}
                   action={
-                    <button type="button" onClick={() => setCategoryForm({})} className="text-xs font-medium text-[#f0222c] hover:text-[#ff5a63]">
+                    <button type="button" onClick={() => setCategoryForm({})} className="text-xs font-medium text-[#ff5838] hover:text-[#e8431f]">
                       {t('admin.menu.addCategoryLink')}
                     </button>
                   }
                 />
 
-                <ul className="mt-3 divide-y divide-white/[0.06]">
+                <ul className="mt-3 divide-y divide-fg/[0.06]">
                   {categories.map((c, index) => (
                     <li key={c.id} className="flex items-center gap-2 py-3">
                       <button
@@ -348,10 +347,10 @@ export default function AdminMenu() {
                         onClick={() => setActiveCategory(c.id)}
                         className="flex min-w-0 flex-1 items-center gap-3 text-start"
                       >
-                        <FadeImage src={c.image} className="h-11 w-11 shrink-0 rounded-full bg-white/5" imgClassName="object-contain p-1" />
+                        <FadeImage src={c.image} className="h-11 w-11 shrink-0 rounded-full bg-fg/5" imgClassName="object-contain p-1" />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-white">{categoryName(c)}</span>
-                          <span className="block text-xs text-white/45">{t('admin.menu.itemCount', { count: countIn(c.id) })}</span>
+                          <span className="block truncate text-sm font-medium text-fg">{categoryName(c)}</span>
+                          <span className="block text-xs text-fg/45">{t('admin.menu.itemCount', { count: countIn(c.id) })}</span>
                         </span>
                       </button>
                       <button
@@ -359,7 +358,7 @@ export default function AdminMenu() {
                         onClick={() => moveCategory(c, 'up')}
                         disabled={index === 0}
                         aria-label={t('admin.menu.moveUpAria', { name: categoryName(c) })}
-                        className="p-1 text-white/55 transition hover:text-white disabled:opacity-25 disabled:hover:text-white/55"
+                        className="p-1 text-fg/55 transition hover:text-fg disabled:opacity-25 disabled:hover:text-fg/55"
                       >
                         <ChevronUp size={16} />
                       </button>
@@ -368,7 +367,7 @@ export default function AdminMenu() {
                         onClick={() => moveCategory(c, 'down')}
                         disabled={index === categories.length - 1}
                         aria-label={t('admin.menu.moveDownAria', { name: categoryName(c) })}
-                        className="p-1 text-white/55 transition hover:text-white disabled:opacity-25 disabled:hover:text-white/55"
+                        className="p-1 text-fg/55 transition hover:text-fg disabled:opacity-25 disabled:hover:text-fg/55"
                       >
                         <ChevronDown size={16} />
                       </button>
@@ -376,7 +375,7 @@ export default function AdminMenu() {
                         type="button"
                         onClick={() => setCategoryForm(c)}
                         aria-label={t('admin.menu.editCategoryAria', { name: categoryName(c) })}
-                        className="p-1 text-white/55 transition hover:text-white"
+                        className="p-1 text-fg/55 transition hover:text-fg"
                       >
                         <Pencil size={15} />
                       </button>
@@ -384,7 +383,7 @@ export default function AdminMenu() {
                         type="button"
                         onClick={() => handleDeleteCategory(c)}
                         aria-label={t('admin.menu.deleteAria', { name: categoryName(c) })}
-                        className="p-1 text-white/55 transition hover:text-red-400"
+                        className="p-1 text-fg/55 transition hover:text-red-600"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -394,14 +393,13 @@ export default function AdminMenu() {
               </Card>
 
               <Card className="flex items-center gap-4 p-5">
-                <ChefHat size={38} className="shrink-0 text-[#f0222c]" strokeWidth={1.4} />
+                <ChefHat size={38} className="shrink-0 text-[#ff5838]" strokeWidth={1.4} />
                 <div>
-                  <p className="text-[15px] font-semibold text-white">{t('admin.menu.keepFresh')}</p>
-                  <p className="mt-1 text-xs text-white/50">{t('admin.menu.keepFreshText')}</p>
+                  <p className="text-[15px] font-semibold text-fg">{t('admin.menu.keepFresh')}</p>
+                  <p className="mt-1 text-xs text-fg/50">{t('admin.menu.keepFreshText')}</p>
                 </div>
               </Card>
 
-              <GoodFoodCard className="h-[150px]" />
             </div>
           </div>
         </>
@@ -430,12 +428,12 @@ function ItemCard({ item, categoryLabel, badge, saving, onToggle, onEdit, onDele
   return (
     <div
       onClick={onEdit}
-      className={`cursor-pointer overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0b0b0d] p-3 transition hover:border-white/20 ${item.available ? '' : 'opacity-60'}`}
+      className={`cursor-pointer overflow-hidden rounded-2xl border border-fg/[0.07] bg-white p-3 transition hover:border-fg/20 ${item.available ? '' : 'opacity-60'}`}
     >
       <div className="relative">
-        <FadeImage src={item.image} alt={name} className="h-[120px] w-full rounded-xl bg-white/5" />
+        <FadeImage src={item.image} alt={name} className="h-[120px] w-full rounded-xl bg-fg/5" />
         {item.isBest && (
-          <span className="absolute start-2 top-2 rounded-md bg-[#d9151f] px-2 py-0.5 text-[11px] font-medium text-white">
+          <span className="absolute start-2 top-2 rounded-md bg-[#ff5838] px-2 py-0.5 text-[11px] font-medium text-white">
             {t('admin.menu.bestBadge')}
           </span>
         )}
@@ -446,13 +444,13 @@ function ItemCard({ item, categoryLabel, badge, saving, onToggle, onEdit, onDele
         )}
       </div>
 
-      <h3 className="mt-3 truncate text-[15px] font-semibold text-white">{name}</h3>
-      {item.description && <p className="mt-0.5 truncate text-xs text-white/45">{item.description}</p>}
+      <h3 className="mt-3 truncate text-[15px] font-semibold text-fg">{name}</h3>
+      {item.description && <p className="mt-0.5 truncate text-xs text-fg/45">{item.description}</p>}
       <span className={`mt-2 inline-block rounded-md px-2.5 py-0.5 text-[11px] font-medium ${badge}`}>{categoryLabel}</span>
 
-      <p className="mt-2.5 text-[17px] font-bold text-white">
+      <p className="mt-2.5 text-[17px] font-bold text-fg">
         {formatMoney(finalPrice(item))}
-        {discounted && <span className="ms-2 text-xs font-normal text-white/40 line-through" dir="auto">{formatMoney(item.price)}</span>}
+        {discounted && <span className="ms-2 text-xs font-normal text-fg/40 line-through" dir="auto">{formatMoney(item.price)}</span>}
       </p>
 
       <div className="mt-3 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
@@ -463,16 +461,16 @@ function ItemCard({ item, categoryLabel, badge, saving, onToggle, onEdit, onDele
           role="switch"
           aria-checked={item.available}
           aria-label={t('admin.menu.availabilityAria', { name })}
-          className={`relative h-[22px] w-10 shrink-0 rounded-full transition ${item.available ? 'bg-emerald-500' : 'bg-white/20'}`}
+          className={`relative h-[22px] w-10 shrink-0 rounded-full transition ${item.available ? 'bg-emerald-500' : 'bg-fg/20'}`}
         >
           <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white transition-all ${item.available ? 'start-[21px]' : 'start-[3px]'}`} />
         </button>
-        <span className="flex-1 text-xs text-white/70">{item.available ? t('admin.menu.available') : t('admin.menu.hidden')}</span>
-        <button type="button" onClick={onEdit} aria-label={t('admin.menu.editAria', { name })} className="text-white/55 transition hover:text-white">
+        <span className="flex-1 text-xs text-fg/70">{item.available ? t('admin.menu.available') : t('admin.menu.hidden')}</span>
+        <button type="button" onClick={onEdit} aria-label={t('admin.menu.editAria', { name })} className="text-fg/55 transition hover:text-fg">
           <Pencil size={16} />
         </button>
         {onDelete && (
-          <button type="button" onClick={onDelete} aria-label={t('admin.menu.deleteAria', { name })} className="text-white/55 transition hover:text-red-400">
+          <button type="button" onClick={onDelete} aria-label={t('admin.menu.deleteAria', { name })} className="text-fg/55 transition hover:text-red-600">
             <Trash2 size={16} />
           </button>
         )}
@@ -583,16 +581,16 @@ function ItemModal({ initial, categories, onClose, onSave }) {
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            className="flex w-full items-center gap-4 rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-3 text-start transition hover:border-[#f0222c]/60 hover:bg-white/[0.06]"
+            className="flex w-full items-center gap-4 rounded-xl border border-dashed border-fg/20 bg-fg/[0.03] p-3 text-start transition hover:border-[#ff5838]/60 hover:bg-fg/[0.06]"
           >
             {shownPicture ? (
               <img src={shownPicture} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-white object-cover" />
             ) : (
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-white/50">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-fg/[0.06] text-fg/50">
                 <ImagePlus size={26} />
               </span>
             )}
-            <span className="text-sm text-white/80">
+            <span className="text-sm text-fg/80">
               {shownPicture ? t('admin.menu.changeImage') : t('admin.menu.chooseImage')}
             </span>
           </button>
@@ -602,20 +600,20 @@ function ItemModal({ initial, categories, onClose, onSave }) {
           <Field label={t('admin.menu.fieldDiscount')}>
             <input className="input" type="number" min="0" max="90" value={form.discountPercent} onChange={(e) => set('discountPercent', e.target.value)} />
           </Field>
-          <div className="flex flex-col justify-end gap-2 pb-1 text-sm text-white/80">
+          <div className="flex flex-col justify-end gap-2 pb-1 text-sm text-fg/80">
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={form.isBest} onChange={(e) => set('isBest', e.target.checked)} className="accent-[#d9151f]" />
+              <input type="checkbox" checked={form.isBest} onChange={(e) => set('isBest', e.target.checked)} className="accent-[#ff5838]" />
               {t('admin.menu.fieldBest')}
             </label>
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={form.available} onChange={(e) => set('available', e.target.checked)} className="accent-[#d9151f]" />
+              <input type="checkbox" checked={form.available} onChange={(e) => set('available', e.target.checked)} className="accent-[#ff5838]" />
               {t('admin.menu.available')}
             </label>
           </div>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>
+          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-700">{error}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-2">
@@ -712,16 +710,16 @@ function CategoryModal({ initial, onClose, onSave }) {
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            className="flex w-full items-center gap-4 rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-3 text-start transition hover:border-[#f0222c]/60 hover:bg-white/[0.06]"
+            className="flex w-full items-center gap-4 rounded-xl border border-dashed border-fg/20 bg-fg/[0.03] p-3 text-start transition hover:border-[#ff5838]/60 hover:bg-fg/[0.06]"
           >
             {shownPicture ? (
               <img src={shownPicture} alt="" className="h-16 w-16 shrink-0 rounded-full bg-white object-cover" />
             ) : (
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/50">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-fg/[0.06] text-fg/50">
                 <ImagePlus size={26} />
               </span>
             )}
-            <span className="text-sm text-white/80">
+            <span className="text-sm text-fg/80">
               {shownPicture ? t('admin.menu.changeImage') : t('admin.menu.chooseImage')}
             </span>
           </button>
@@ -736,7 +734,7 @@ function CategoryModal({ initial, onClose, onSave }) {
         </Field>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>
+          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-700">{error}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-2">

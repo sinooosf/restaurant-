@@ -77,7 +77,7 @@ export default function AdminStaff() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <form onSubmit={hire} className="space-y-4">
-            <h2 className="text-base font-semibold text-white">{t('admin.staff.add')}</h2>
+            <h2 className="text-base font-semibold text-fg">{t('admin.staff.add')}</h2>
             {input('name', { maxLength: 40 })}
             <Field label={t('admin.staff.job')}>
               <select className="input" value={form.role} onChange={(e) => change('role', e.target.value)}>
@@ -87,7 +87,7 @@ export default function AdminStaff() {
             {input('email', { type: 'email', maxLength: 120, autoComplete: 'off' })}
             {input('password', { minLength: 6, maxLength: 100, autoComplete: 'new-password' })}
             <PrimaryButton type="submit" disabled={busy}>{busy ? t('admin.staff.saving') : t('admin.staff.submit')}</PrimaryButton>
-            {added && <p role="status" className="text-sm text-emerald-400">{t('admin.staff.added', { name: added })}</p>}
+            {added && <p role="status" className="text-sm text-emerald-600">{t('admin.staff.added', { name: added })}</p>}
           </form>
         </Card>
 
@@ -99,20 +99,20 @@ export default function AdminStaff() {
               const list = staff.filter((person) => person.role === role)
               return (
                 <Card key={role} className="p-5">
-                  <h2 className="text-base font-semibold text-white">{t(`admin.login.role.${role}`)} ({list.length})</h2>
-                  {!list.length && <p className="mt-3 text-sm text-white/45">{t('admin.staff.empty')}</p>}
-                  <ul className="mt-2 divide-y divide-white/[0.06]">
+                  <h2 className="text-base font-semibold text-fg">{t(`admin.login.role.${role}`)} ({list.length})</h2>
+                  {!list.length && <p className="mt-3 text-sm text-fg/45">{t('admin.staff.empty')}</p>}
+                  <ul className="mt-2 divide-y divide-fg/[0.06]">
                     {list.map((person) => (
                       <li key={person.id} className="flex items-center gap-3 py-3">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-white">{person.name}</p>
-                          <p className="truncate text-xs text-white/45" dir="ltr">{person.email}</p>
+                          <p className="truncate text-sm font-semibold text-fg">{person.name}</p>
+                          <p className="truncate text-xs text-fg/45" dir="ltr">{person.email}</p>
                         </div>
                         <GhostButton
                           disabled={busy}
                           onClick={() => setLeaving(person)}
                           aria-label={`${t('admin.staff.remove')} ${person.name}`}
-                          className="!border-red-500/30 !px-3 !text-red-300"
+                          className="!border-red-500/30 !px-3 !text-red-700"
                         >
                           <Trash2 size={16} />
                         </GhostButton>
@@ -128,7 +128,7 @@ export default function AdminStaff() {
 
       {leaving && (
         <Modal title={t('admin.staff.remove')} onClose={() => setLeaving(null)}>
-          <p className="text-sm text-white/80">{t('admin.staff.confirm', { name: leaving.name })}</p>
+          <p className="text-sm text-fg/80">{t('admin.staff.confirm', { name: leaving.name })}</p>
           <div className="mt-5 flex justify-end gap-2">
             <GhostButton onClick={() => setLeaving(null)}>{t('admin.staff.cancel')}</GhostButton>
             <PrimaryButton onClick={fire}>{t('admin.staff.remove')}</PrimaryButton>

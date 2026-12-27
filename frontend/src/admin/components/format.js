@@ -89,11 +89,11 @@ export function percentChange(current, previous) {
 }
 
 export const STATUS_META = {
-  preparing: { label: 'Preparing', labelKey: 'admin.status.preparing', pill: 'bg-[#8a4b0f] text-[#ffd9a8]', dot: 'bg-orange-500' },
-  almost: { label: 'Almost Ready', labelKey: 'admin.status.almost', pill: 'bg-[#0b57c9] text-white', dot: 'bg-blue-500' },
-  ready: { label: 'Ready', labelKey: 'admin.status.ready', pill: 'bg-[#5b32e8] text-white', dot: 'bg-violet-500' },
-  completed: { label: 'Completed', labelKey: 'admin.status.completed', pill: 'bg-[#2a2b31] text-[#d6d6db]', dot: 'bg-zinc-400' },
-  cancelled: { label: 'Cancelled', labelKey: 'admin.status.cancelled', pill: 'bg-[#7d1117] text-[#ffc9cc]', dot: 'bg-red-600' },
+  preparing: { label: 'Preparing', labelKey: 'admin.status.preparing', pill: 'bg-amber-100 text-amber-700', dot: 'bg-orange-500' },
+  almost: { label: 'Almost Ready', labelKey: 'admin.status.almost', pill: 'bg-sky-100 text-sky-700', dot: 'bg-blue-500' },
+  ready: { label: 'Ready', labelKey: 'admin.status.ready', pill: 'bg-violet-100 text-violet-700', dot: 'bg-violet-500' },
+  completed: { label: 'Completed', labelKey: 'admin.status.completed', pill: 'bg-slate-100 text-slate-600', dot: 'bg-zinc-400' },
+  cancelled: { label: 'Cancelled', labelKey: 'admin.status.cancelled', pill: 'bg-red-100 text-red-700', dot: 'bg-red-600' },
 }
 
 // What the staff can do next with an order.

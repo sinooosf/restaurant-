@@ -117,15 +117,15 @@ export default function ReportsChart({ points, metric = 'revenue', granularity =
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full select-none" role="img" aria-label={t('admin.reports.chartAria')}>
         <defs>
           <linearGradient id="report-bar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#f0222c" />
-            <stop offset="1" stopColor="#a3101a" />
+            <stop offset="0" stopColor="#ff5838" />
+            <stop offset="1" stopColor="#ff5838" />
           </linearGradient>
         </defs>
 
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#ffffff" strokeOpacity={v === 0 ? 0.18 : 0.06} />
-            <text x={PAD.left - 10} y={y(v) + 4} textAnchor="end" fontSize={fontSize} fill="#ffffff" fillOpacity="0.7">
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#0f172a" strokeOpacity={v === 0 ? 0.18 : 0.06} />
+            <text x={PAD.left - 10} y={y(v) + 4} textAnchor="end" fontSize={fontSize} fill="#0f172a" fillOpacity="0.7">
               {metric === 'revenue' && v >= 1000 ? `${v / 1000}k` : v}
             </text>
           </g>
@@ -149,12 +149,12 @@ export default function ReportsChart({ points, metric = 'revenue', granularity =
                 />
               )}
               {/* A small dot marks "no sales" so an empty day is not mistaken for missing data. */}
-              {value === 0 && <circle cx={cx(i)} cy={baseline - 2} r={Math.min(2, barW / 2)} fill="#ffffff" fillOpacity="0.25" />}
+              {value === 0 && <circle cx={cx(i)} cy={baseline - 2} r={Math.min(2, barW / 2)} fill="#0f172a" fillOpacity="0.25" />}
               {granularity === 'day' && row.key === today && (
-                <rect x={cx(i) - slot / 2 + 1} y={PAD.top} width={slot - 2} height={PLOT_H} fill="#ffffff" fillOpacity="0.035" />
+                <rect x={cx(i) - slot / 2 + 1} y={PAD.top} width={slot - 2} height={PLOT_H} fill="#0f172a" fillOpacity="0.035" />
               )}
               {i % labelEvery === 0 && (
-                <text x={cx(i)} y={H - 10} textAnchor="middle" fontSize={fontSize} fill="#ffffff" fillOpacity="0.7">
+                <text x={cx(i)} y={H - 10} textAnchor="middle" fontSize={fontSize} fill="#0f172a" fillOpacity="0.7">
                   {labelOf(row)}
                 </text>
               )}
@@ -166,19 +166,19 @@ export default function ReportsChart({ points, metric = 'revenue', granularity =
       {hovered && (
         <div
           dir={isRTL ? 'rtl' : 'ltr'}
-          className="pointer-events-none absolute z-10 min-w-[132px] -translate-x-1/2 rounded-xl border border-white/10 bg-[#17171b]/95 px-3.5 py-2.5 text-xs shadow-xl shadow-black/50"
+          className="pointer-events-none absolute z-10 min-w-[132px] -translate-x-1/2 rounded-xl border border-fg/10 bg-white/95 px-3.5 py-2.5 text-xs shadow-xl shadow-black/50"
           style={{
             left: `${(Math.min(Math.max(cx(hover), 76), W - 76) / W) * 100}%`,
             top: `calc(${(Math.min(y(hovered[metric]), baseline - 6) / H) * 100}% - 74px)`,
           }}
         >
-          <p className="mb-1.5 text-white/70">{longLabelOf(hovered)}</p>
-          <p className="text-white">
-            <span className="me-2 inline-block h-2 w-2 rounded-full bg-[#f0222c]" />
+          <p className="mb-1.5 text-fg/70">{longLabelOf(hovered)}</p>
+          <p className="text-fg">
+            <span className="me-2 inline-block h-2 w-2 rounded-full bg-[#ff5838]" />
             {t('admin.reports.sales')}: {money(hovered.revenue, lang)}
           </p>
-          <p className="mt-1 text-white/80">
-            <span className="me-2 inline-block h-2 w-2 rounded-full bg-[#8d8d96]" />
+          <p className="mt-1 text-fg/80">
+            <span className="me-2 inline-block h-2 w-2 rounded-full bg-[#94a3b8]" />
             {t('admin.reports.orders')}: {hovered.orders}
           </p>
         </div>

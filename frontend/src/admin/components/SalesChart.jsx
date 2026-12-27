@@ -171,16 +171,16 @@ export default function SalesChart({
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full select-none" role="img" aria-label={t('admin.ui.salesChart')}>
           <defs>
             <linearGradient id="sales-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#f0222c" stopOpacity="0.42" />
-              <stop offset="1" stopColor="#f0222c" stopOpacity="0.02" />
+              <stop offset="0" stopColor="#ff5838" stopOpacity="0.42" />
+              <stop offset="1" stopColor="#ff5838" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
           {/* Grid + y labels */}
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#ffffff" strokeOpacity={t === 0 ? 0.18 : 0.06} />
-              <text x={PAD.left - 12} y={y(t) + 4} textAnchor="end" fontSize={fontSize} fill="#ffffff" fillOpacity="0.7">
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#0f172a" strokeOpacity={t === 0 ? 0.18 : 0.06} />
+              <text x={PAD.left - 12} y={y(t) + 4} textAnchor="end" fontSize={fontSize} fill="#0f172a" fillOpacity="0.7">
                 {metric === 'revenue' && t >= 1000 ? `${t / 1000}k` : t}
               </text>
             </g>
@@ -194,7 +194,7 @@ export default function SalesChart({
               y={H - 10}
               textAnchor="middle"
               fontSize={fontSize}
-              fill="#ffffff"
+              fill="#0f172a"
               fillOpacity="0.7"
               className={i % labelEvery === 0 ? '' : 'hidden'}
             >
@@ -203,9 +203,9 @@ export default function SalesChart({
           ))}
 
           {/* Previous day */}
-          <path d={smoothPath(previousPoints, PAD.top, baseline)} fill="none" stroke="#8d8d96" strokeWidth="2" strokeDasharray="6 6" />
+          <path d={smoothPath(previousPoints, PAD.top, baseline)} fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 6" />
           {previousPoints.map((p) => (
-            <circle key={p.hour} cx={p.x} cy={p.y} r="2.6" fill="#8d8d96" />
+            <circle key={p.hour} cx={p.x} cy={p.y} r="2.6" fill="#94a3b8" />
           ))}
 
           {/* Today */}
@@ -213,22 +213,22 @@ export default function SalesChart({
           <path
             d={linePath}
             fill="none"
-            stroke="#f0222c"
+            stroke="#ff5838"
             strokeWidth="3"
             strokeLinecap="round"
-            style={{ filter: 'drop-shadow(0 0 8px rgba(240,34,44,0.55))' }}
+            style={{ filter: 'drop-shadow(0 0 8px rgba(255,88,56,0.3))' }}
           />
           {currentPoints.map((p) => (
-            <circle key={p.hour} cx={p.x} cy={p.y} r="3" fill="#f0222c" />
+            <circle key={p.hour} cx={p.x} cy={p.y} r="3" fill="#ff5838" />
           ))}
 
           {/* Hover guide */}
           {hover !== null && (
             <g>
-              <line x1={hoverX} x2={hoverX} y1={PAD.top} y2={baseline} stroke="#ffffff" strokeOpacity="0.35" strokeDasharray="4 4" />
-              <circle cx={hoverX} cy={hoverPrevious.y} r="5.5" fill="#c9c9d0" stroke="#0f0f12" strokeWidth="2" />
+              <line x1={hoverX} x2={hoverX} y1={PAD.top} y2={baseline} stroke="#0f172a" strokeOpacity="0.35" strokeDasharray="4 4" />
+              <circle cx={hoverX} cy={hoverPrevious.y} r="5.5" fill="#64748b" stroke="#ffffff" strokeWidth="2" />
               {hoverCurrent && (
-                <circle cx={hoverX} cy={hoverCurrent.y} r="5.5" fill="#f0222c" stroke="#0f0f12" strokeWidth="2" />
+                <circle cx={hoverX} cy={hoverCurrent.y} r="5.5" fill="#ff5838" stroke="#ffffff" strokeWidth="2" />
               )}
             </g>
           )}
@@ -237,34 +237,34 @@ export default function SalesChart({
         {hover !== null && (
           <div
             dir={isRTL ? 'rtl' : 'ltr'}
-            className="pointer-events-none absolute z-10 min-w-[128px] -translate-x-1/2 rounded-xl border border-white/10 bg-[#17171b]/95 px-3.5 py-2.5 text-xs shadow-xl shadow-black/50"
+            className="pointer-events-none absolute z-10 min-w-[128px] -translate-x-1/2 rounded-xl border border-fg/10 bg-white/95 px-3.5 py-2.5 text-xs shadow-xl shadow-black/50"
             style={{
               left: `${(Math.min(Math.max(hoverX, 72), W - 72) / W) * 100}%`,
               top: `calc(${(tipTop / H) * 100}% - 78px)`,
             }}
           >
-            <p className="mb-1.5 text-white/70">{hourLabelLong(hoverHour, lang)}</p>
+            <p className="mb-1.5 text-fg/70">{hourLabelLong(hoverHour, lang)}</p>
             {hoverCurrent && (
-              <p className="flex items-center gap-2 text-white">
-                <span className="h-2 w-2 rounded-full bg-[#f0222c]" />
+              <p className="flex items-center gap-2 text-fg">
+                <span className="h-2 w-2 rounded-full bg-[#ff5838]" />
                 {currentLabel}: {fmt(hoverCurrent.v)}
               </p>
             )}
-            <p className="mt-1 flex items-center gap-2 text-white/80">
-              <span className="h-2 w-2 rounded-full bg-[#8d8d96]" />
+            <p className="mt-1 flex items-center gap-2 text-fg/80">
+              <span className="h-2 w-2 rounded-full bg-[#94a3b8]" />
               {previousLabel}: {fmt(hoverPrevious.v)}
             </p>
           </div>
         )}
       </div>
 
-      <div className="mt-2 flex items-center gap-6 ps-2 text-[13px] text-white/75">
+      <div className="mt-2 flex items-center gap-6 ps-2 text-[13px] text-fg/75">
         <span className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#f0222c]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5838]" />
           {currentLabel}
         </span>
         <span className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#8d8d96]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#94a3b8]" />
           {previousLabel}
         </span>
       </div>

@@ -85,7 +85,7 @@ export default function AdminReports() {
   return (
     <div className="space-y-6">
       <PageTop
-        icon={<ChartColumn size={34} className="text-[#f0222c]" />}
+        icon={<ChartColumn size={34} className="text-[#ff5838]" />}
         title={t('admin.reports.title')}
         subtitle={t('admin.reports.subtitle')}
         showBell={false}
@@ -111,7 +111,7 @@ export default function AdminReports() {
               }}
               aria-pressed={range === key}
               className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition sm:px-5 ${
-                range === key ? 'bg-[#e11d28] text-white' : 'bg-white/[0.06] text-white/75 hover:bg-white/[0.11]'
+                range === key ? 'bg-[#ff5838] text-white' : 'bg-fg/[0.06] text-fg/75 hover:bg-fg/[0.11]'
               }`}
             >
               {key === 'custom' && <Calendar size={15} />}
@@ -123,7 +123,7 @@ export default function AdminReports() {
         {range === 'custom' && (
           <div className="flex flex-wrap items-end gap-3">
             <label className="block">
-              <span className="mb-1 block text-xs text-white/55">{t('admin.reports.from')}</span>
+              <span className="mb-1 block text-xs text-fg/55">{t('admin.reports.from')}</span>
               <input
                 type="date"
                 value={from}
@@ -134,7 +134,7 @@ export default function AdminReports() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-white/55">{t('admin.reports.to')}</span>
+              <span className="mb-1 block text-xs text-fg/55">{t('admin.reports.to')}</span>
               <input
                 type="date"
                 value={to}
@@ -146,7 +146,7 @@ export default function AdminReports() {
               />
             </label>
             {problem && (
-              <p role="alert" className="pb-3 text-sm text-amber-300">{t(problem)}</p>
+              <p role="alert" className="pb-3 text-sm text-amber-700">{t(problem)}</p>
             )}
           </div>
         )}
@@ -181,9 +181,9 @@ function Content({ data, metric, setMetric }) {
 
   return (
     <>
-      <p className="-mt-2 text-sm text-white/50">
+      <p className="-mt-2 text-sm text-fg/50">
         {dayRange(data.from, data.to, lang)}
-        <span className="mx-2 text-white/25">·</span>
+        <span className="mx-2 text-fg/25">·</span>
         {t('admin.reports.compared', { range: dayRange(data.previousFrom, data.previousTo, lang) })}
       </p>
 
@@ -233,7 +233,7 @@ function Content({ data, metric, setMetric }) {
               subtitle={hourly ? t('admin.reports.chartSubHour') : t('admin.reports.chartSubDay')}
             />
 
-            <div className="flex overflow-hidden rounded-full bg-white/[0.05] p-0.5">
+            <div className="flex overflow-hidden rounded-full bg-fg/[0.05] p-0.5">
               {[
                 ['revenue', t('admin.reports.sales')],
                 ['orders', t('admin.reports.orders')],
@@ -244,7 +244,7 @@ function Content({ data, metric, setMetric }) {
                   onClick={() => setMetric(key)}
                   aria-pressed={metric === key}
                   className={`rounded-full px-4 py-2 text-sm font-medium transition sm:px-5 ${
-                    metric === key ? 'bg-[#d9151f] text-white' : 'text-white/55 hover:text-white'
+                    metric === key ? 'bg-[#ff5838] text-white' : 'text-fg/55 hover:text-white'
                   }`}
                 >
                   {label}
@@ -257,7 +257,7 @@ function Content({ data, metric, setMetric }) {
             <ReportsChart points={series} metric={metric} granularity={granularity} today={data.today} />
           </div>
 
-          {!hasSales && <p className="mt-2 text-center text-sm text-white/40">{t('admin.reports.noSales')}</p>}
+          {!hasSales && <p className="mt-2 text-center text-sm text-fg/40">{t('admin.reports.noSales')}</p>}
         </Card>
 
         {/* Best sellers */}
@@ -269,31 +269,31 @@ function Content({ data, metric, setMetric }) {
           />
 
           {bestSellers.length === 0 ? (
-            <p className="py-16 text-center text-sm text-white/40">{t('admin.reports.noSales')}</p>
+            <p className="py-16 text-center text-sm text-fg/40">{t('admin.reports.noSales')}</p>
           ) : (
             <ol className="mt-4 space-y-4">
               {bestSellers.map((dish, index) => (
                 <li key={dish.id} className="flex items-center gap-3">
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                      index === 0 ? 'bg-[#d9151f] text-white' : 'bg-white/[0.07] text-white/70'
+                      index === 0 ? 'bg-[#ff5838] text-white' : 'bg-fg/[0.07] text-fg/70'
                     }`}
                   >
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="truncate text-sm font-medium text-white">{itemName(dish)}</span>
-                      <span className="shrink-0 text-sm font-semibold text-white">{formatMoney(dish.revenue)}</span>
+                      <span className="truncate text-sm font-medium text-fg">{itemName(dish)}</span>
+                      <span className="shrink-0 text-sm font-semibold text-fg">{formatMoney(dish.revenue)}</span>
                     </div>
                     <div className="mt-1.5 flex items-center gap-3">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/[0.08]">
                         <div
-                          className={`h-full rounded-full ${index === 0 ? 'bg-[#f0222c]' : 'bg-[#a3101a]'}`}
+                          className={`h-full rounded-full ${index === 0 ? 'bg-[#ff5838]' : 'bg-[#4c9db0]'}`}
                           style={{ width: `${Math.max(4, (dish.quantity / maxSold) * 100)}%` }}
                         />
                       </div>
-                      <span className="shrink-0 text-xs text-white/55">{t('admin.reports.sold', { count: dish.quantity })}</span>
+                      <span className="shrink-0 text-xs text-fg/55">{t('admin.reports.sold', { count: dish.quantity })}</span>
                     </div>
                   </div>
                 </li>
