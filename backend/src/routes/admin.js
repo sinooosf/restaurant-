@@ -6,7 +6,7 @@ import { TZ, dayStartSql, TABLE_ORDER_SQL } from '../time.js'
 import { daysBetween, resolveRange } from '../reportRange.js'
 import { placeOrder } from '../placeOrder.js'
 import { getVapid } from '../push.js'
-import { roleGuard } from '../staff.js'
+import { roleGuard, hashPassword, HIRABLE, RESERVED_EMAILS } from '../staff.js'
 import { getSettings, saveSettings } from '../siteSettings.js'
 import { MAX_DISH_NOTE, checkDish, cleanNote, isInt, isText, normalizeTableId, numericId, safeTextId } from '../validate.js'
 import {
@@ -23,11 +23,28 @@ const router = Router()
 // admin route re-checks the password on every request via requireAdmin).
 // This endpoint just lets the dashboard show "wrong password" immediately
 // at login time, instead of only failing later on the first real request.
-router.post('/login', (req, res) => {
-  const { password } = req.body || {}
-  const problem = checkAdminPassword(req, password)
-  if (problem) return sendAuthError(res, problem)
-  res.json({ ok: true, ...req.staff })
+router.post('/login', async (req, res, next) => {
+  try {
+    const { password } = req.body || {}
+    const problem = await checkAdminPassword(req, password)
+    if (problem) return sendAuthError(res, problem)
+    res.json({ ok: true, ...req.staff })
+  } catch (err) {
+    next(err)
+  }
+})
+
+// Names only, for the "Who are you?" buttons on the login page.
+router.get('/staff-names', async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, name FROM staff_accounts WHERE role = $1 AND NOT (demo AND $2) ORDER BY id',
+      [String(req.query.role), process.env.DEMO_STAFF === 'off'],
+    )
+    res.json(result.rows)
+  } catch (err) {
+    next(err)
+  }
 })
 
 router.use(requireAdmin)
@@ -728,6 +745,56 @@ router.put('/settings', async (req, res, next) => {
   }
 })
 
+// ---- Waiters and delivery people (owner and manager only, see roleGuard) ----
+router.get('/staff', async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, name, email, role FROM staff_accounts WHERE NOT (demo AND $1) ORDER BY role, id',
+      [process.env.DEMO_STAFF === 'off'],
+    )
+    res.json(result.rows)
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.post('/staff', async (req, res, next) => {
+  try {
+    const { name, role, password } = req.body || {}
+    const email = String(req.body?.email || '').trim().toLowerCase()
+    if (!isText(name, 40)) return res.status(400).json({ error: 'Enter a name.' })
+    if (!HIRABLE.includes(role)) return res.status(400).json({ error: 'Only waiters and delivery people can be added.' })
+    if (email.length > 120 || !/^[^\s:@\u0000]+@[^\s:@\u0000]+\.[^\s:@\u0000]+$/.test(email)) {
+      return res.status(400).json({ error: 'Enter a valid email.' })
+    }
+    if (!isText(password, 100) || password.length < 6) {
+      return res.status(400).json({ error: 'The password needs at least 6 characters.' })
+    }
+    if (RESERVED_EMAILS.includes(email)) return res.status(409).json({ error: 'That email is already used.' })
+    const result = await pool.query(
+      `INSERT INTO staff_accounts (name, email, role, password_hash) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (email) DO NOTHING RETURNING id, name, email, role`,
+      [name.trim(), email, role, await hashPassword(password)],
+    )
+    if (!result.rows.length) return res.status(409).json({ error: 'That email is already used.' })
+    res.status(201).json(result.rows[0])
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.delete('/staff/:id', numericId, async (req, res, next) => {
+  try {
+    const result = await pool.query('DELETE FROM staff_accounts WHERE id = $1 RETURNING email', [req.params.id])
+    if (!result.rows.length) return res.status(404).json({ error: 'Not found.' })
+    // Their phone must stop getting order alerts too.
+    await pool.query('DELETE FROM push_subscriptions WHERE staff_email = $1', [result.rows[0].email])
+    res.json({ ok: true })
+  } catch (err) {
+    next(err)
+  }
+})
+
 // ---- Alerts when the dashboard is closed (Web Push) ----
 router.get('/push/key', async (req, res, next) => {
   try {
@@ -746,9 +813,9 @@ router.post('/push/subscribe', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid push subscription.' })
     }
     await pool.query(
-      `INSERT INTO push_subscriptions (endpoint, p256dh, auth, role) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, role = EXCLUDED.role`,
-      [endpoint, keys.p256dh, keys.auth, req.staff.role],
+      `INSERT INTO push_subscriptions (endpoint, p256dh, auth, role, staff_email) VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, role = EXCLUDED.role, staff_email = EXCLUDED.staff_email`,
+      [endpoint, keys.p256dh, keys.auth, req.staff.role, req.staff.email || null],
     )
     res.status(201).json({ ok: true })
   } catch (err) {

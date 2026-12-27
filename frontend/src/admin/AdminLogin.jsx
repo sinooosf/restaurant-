@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
@@ -19,9 +19,10 @@ import {
   Utensils,
 } from 'lucide-react'
 import { useAdminAuth } from './AdminAuthContext'
-import { PEOPLE, ROLES, homeOf } from './roles'
+import { ROLES, SHARED_ROLES, homeOf } from './roles'
+import { fetchStaffNames } from '../services/api'
 import { useLanguage } from '../i18n/LanguageContext'
-import { Dropdown } from './components/ui'
+import { Dropdown, Spinner } from './components/ui'
 
 const ICONS = { owner: Crown, manager: Briefcase, cook: ChefHat, waiter: HandPlatter, cashier: Banknote, delivery: Bike }
 const TILE = 'flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-start text-sm font-semibold text-white transition hover:border-[#E50914]/70 hover:bg-white/[0.1]'
@@ -39,6 +40,16 @@ export default function AdminLogin({ role }) {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // null while loading; if it fails, the email and password form still works.
+  const shared = SHARED_ROLES.includes(role)
+  const [people, setPeople] = useState(shared ? null : [])
+  useEffect(() => {
+    if (!shared) return
+    fetchStaffNames(role)
+      .then((list) => setPeople(Array.isArray(list) ? list : []))
+      .catch(() => setPeople([]))
+  }, [role, shared])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -61,8 +72,7 @@ export default function AdminLogin({ role }) {
 
   if (isAuthed && !loading) return <Navigate to={homeOf(staff.role)} replace />
 
-  const people = PEOPLE[role]
-  const choosing = !role || (people && !person)
+  const choosing = !role || (shared && !person && (!people || people.length > 0))
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-[#080808] text-white">
@@ -217,11 +227,12 @@ export default function AdminLogin({ role }) {
                 {role && choosing && (
                   <div className="mt-8">
                     <p className="mb-3 text-sm font-semibold text-white">{t('admin.login.who')}</p>
-                    <div className="grid gap-3">
-                      {people.map((entry) => (
-                        <button key={entry[0]} type="button" onClick={() => setPerson(entry)} className={TILE}>
+                    {!people && <div className="flex justify-center py-6"><Spinner /></div>}
+                    <div className="grid max-h-72 gap-3 overflow-y-auto">
+                      {people?.map((entry) => (
+                        <button key={entry.id} type="button" onClick={() => setPerson(entry)} className={TILE}>
                           <UserRound size={20} className="text-[#E50914]" />
-                          {entry[1]}
+                          {entry.name}
                         </button>
                       ))}
                     </div>
@@ -235,7 +246,7 @@ export default function AdminLogin({ role }) {
                 >
 
                   <p className="mb-4 text-sm font-semibold text-white">
-                    {t(`admin.login.role.${role}`)}{person && ` · ${person[1]}`}
+                    {t(`admin.login.role.${role}`)}{person && ` · ${person.name}`}
                   </p>
 
                   <label htmlFor="admin-email" className="mb-2 block text-xs font-medium uppercase tracking-wider text-white/55">
@@ -251,7 +262,7 @@ export default function AdminLogin({ role }) {
                         setEmail(event.target.value)
                         if (error) setError('')
                       }}
-                      placeholder={`${person?.[0] || role}@redcat.com`}
+                      placeholder={`${person?.name.toLowerCase().replace(/\s+/g, '') || role}@redcat.com`}
                       required={role !== 'owner'}
                       autoFocus
                       autoComplete="username"

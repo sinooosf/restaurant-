@@ -13,6 +13,7 @@ import {
   MessageSquareMore,
   Settings,
   Utensils,
+  UsersRound,
 } from 'lucide-react'
 import { useSettings } from '../data/settings'
 import { useAdminAuth } from './AdminAuthContext'
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { to: '/admin/menu', labelKey: 'admin.layout.nav.menu', icon: Utensils },
   { to: '/admin/tables', labelKey: 'admin.layout.nav.tables', icon: Armchair },
   { to: '/admin/chatbot', labelKey: 'admin.layout.nav.chatbot', icon: MessageSquareMore },
+  { to: '/admin/staff', labelKey: 'admin.layout.nav.staff', icon: UsersRound },
   { to: '/admin/settings', labelKey: 'admin.layout.nav.settings', icon: Settings },
 ]
 

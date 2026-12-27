@@ -1,5 +1,6 @@
 import { timingSafeEqual, createHash } from 'node:crypto'
-import { findStaff } from '../staff.js'
+import { findStaff, findHired } from '../staff.js'
+import { pool } from '../db.js'
 
 // Every admin-only route is protected by this one check: the request must
 // carry the correct password in an `x-admin-password` header. There's no
@@ -55,7 +56,7 @@ function samePassword(provided, expected) {
 }
 
 // Returns null when the password is right, or the HTTP answer to send.
-export function checkAdminPassword(req, provided) {
+export async function checkAdminPassword(req, provided) {
   const expected = process.env.ADMIN_PASSWORD
   if (!expected) {
     return { status: 500, error: 'Server is missing ADMIN_PASSWORD in its .env file.' }
@@ -71,7 +72,7 @@ export function checkAdminPassword(req, provided) {
     }
   }
 
-  const staff = findStaff(provided)
+  const staff = findStaff(provided) || (await findHired(pool, provided))
   if (staff) {
     req.staff = staff
     return null
@@ -92,8 +93,12 @@ export function sendAuthError(res, problem) {
   return res.status(problem.status).json({ error: problem.error })
 }
 
-export function requireAdmin(req, res, next) {
-  const problem = checkAdminPassword(req, req.header('x-admin-password'))
-  if (problem) return sendAuthError(res, problem)
-  next()
+export async function requireAdmin(req, res, next) {
+  try {
+    const problem = await checkAdminPassword(req, req.header('x-admin-password'))
+    if (problem) return sendAuthError(res, problem)
+    next()
+  } catch (err) {
+    next(err)
+  }
 }

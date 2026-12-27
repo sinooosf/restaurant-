@@ -154,6 +154,22 @@ export function adminLogin(password) {
   return request('/admin/login', { method: 'POST', body: { password } })
 }
 
+export function fetchStaffNames(role) {
+  return request(`/admin/staff-names?role=${encodeURIComponent(role)}`)
+}
+
+export function adminFetchStaff(password) {
+  return request('/admin/staff', { password })
+}
+
+export function adminCreateStaff(password, person) {
+  return request('/admin/staff', { method: 'POST', password, body: person })
+}
+
+export function adminDeleteStaff(password, id) {
+  return request(`/admin/staff/${id}`, { method: 'DELETE', password })
+}
+
 export async function adminFetchCategories(password) {
   const rows = await request('/admin/categories', { password })
   return Array.isArray(rows) ? rows.map(withImage) : rows

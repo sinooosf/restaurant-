@@ -2,10 +2,7 @@
 export const ROLES = ['owner', 'manager', 'cook', 'waiter', 'cashier', 'delivery']
 
 // Roles shared by several people choose their name first.
-export const PEOPLE = {
-  delivery: [['yassin', 'Yassin'], ['ahmed', 'Ahmed']],
-  waiter: [['lamin', 'Lamin'], ['lamis', 'Lamis'], ['yousef', 'Yousef']],
-}
+export const SHARED_ROLES = ['waiter', 'delivery']
 
 // First entry = the page a person lands on. null = every page.
 const PAGES = {

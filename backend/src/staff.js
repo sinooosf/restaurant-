@@ -1,28 +1,68 @@
-// DEMO staff accounts: email "<name>@redcat.com", password "<name>123".
-// Anyone who knows the pattern can sign in, so set DEMO_STAFF=off before a
-// real restaurant uses this.
+// Staff sign-in. Two kinds of account:
+//  - DEMO owner, manager, cook and cashier: "<name>@redcat.com" / "<name>123".
+//  - Waiters and delivery people: rows in staff_accounts, added and removed by
+//    the owner or manager. A few demo ones are seeded to start with.
+// Anyone who knows the demo pattern can sign in, so set DEMO_STAFF=off before a
+// real restaurant uses this (accounts hired from the dashboard keep working).
+import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { promisify } from 'node:util'
 import { DELIVERY_TABLE_ID } from './links.js'
 
-const PEOPLE = [
-  ['owner', 'owner', 'Owner'],
-  ['manager', 'manager', 'Manager'],
-  ['cook', 'cook', 'Cook'],
-  ['cashier', 'cashier', 'Cashier'],
+export const HIRABLE = ['waiter', 'delivery']
+export const RESERVED_EMAILS = ['owner', 'manager', 'cook', 'cashier'].map((id) => `${id}@redcat.com`)
+export const DEMO_HIRES = [
   ['yassin', 'delivery', 'Yassin'],
   ['ahmed', 'delivery', 'Ahmed'],
   ['lamin', 'waiter', 'Lamin'],
   ['lamis', 'waiter', 'Lamis'],
   ['yousef', 'waiter', 'Yousef'],
 ]
+const demoOff = () => process.env.DEMO_STAFF === 'off'
 
-export function findStaff(credential) {
-  if (process.env.DEMO_STAFF === 'off' || typeof credential !== 'string') return null
+function split(credential) {
+  if (typeof credential !== 'string' || credential.includes('\u0000')) return null
   const at = credential.indexOf(':')
   if (at < 0) return null
-  const email = credential.slice(0, at).trim().toLowerCase()
-  const password = credential.slice(at + 1)
-  const found = PEOPLE.find(([id]) => email === `${id}@redcat.com` && password === `${id}123`)
-  return found ? { role: found[1], name: found[2] } : null
+  return [credential.slice(0, at).trim().toLowerCase(), credential.slice(at + 1)]
+}
+
+export function findStaff(credential) {
+  const [email, password] = split(credential) || []
+  if (demoOff() || !email) return null
+  const id = RESERVED_EMAILS.includes(email) && email.split('@')[0]
+  return id && password === `${id}123` ? { role: id, name: id[0].toUpperCase() + id.slice(1) } : null
+}
+
+const derive = promisify(scrypt)
+
+export async function hashPassword(password) {
+  const salt = randomBytes(16)
+  return `${salt.toString('hex')}:${(await derive(password, salt, 32)).toString('hex')}`
+}
+
+// Every admin request re-checks the password, so remember the ones already
+// verified instead of running the slow hash every few seconds.
+const verified = new Map()
+
+async function samePasswordHash(password, stored) {
+  const quick = createHash('sha256').update(password).digest('hex')
+  if (verified.get(stored) === quick) return true
+  const [salt, hash] = stored.split(':')
+  const ok = timingSafeEqual(await derive(password, Buffer.from(salt, 'hex'), 32), Buffer.from(hash, 'hex'))
+  if (ok) {
+    if (verified.size > 500) verified.clear()
+    verified.set(stored, quick)
+  }
+  return ok
+}
+
+export async function findHired(pool, credential) {
+  const [email, password] = split(credential) || []
+  if (!email || email.length > 120 || !password || password.length > 100) return null
+  const { rows } = await pool.query('SELECT * FROM staff_accounts WHERE email = $1', [email])
+  const row = rows[0]
+  if (!row || (row.demo && demoOff()) || !(await samePasswordHash(password, row.password_hash))) return null
+  return { role: row.role, name: row.name, email: row.email }
 }
 
 // What each role may call under /api/admin. The owner may do everything, the

@@ -10,6 +10,7 @@
 import { pool } from './db.js'
 import { TZ } from './time.js'
 import { HOME_TABLE_ID, DELIVERY_TABLE_ID } from './links.js'
+import { DEMO_HIRES, hashPassword } from './staff.js'
 
 export { HOME_TABLE_ID, DELIVERY_TABLE_ID }
 
@@ -104,6 +105,32 @@ export async function ensureSchema() {
 
   // Which staff role turned alerts on, so each one only gets its own.
   await pool.query("ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'owner'")
+
+  // Waiters and delivery people hired from the dashboard. The demo ones are
+  // added only once, so removing them sticks.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS staff_accounts (
+      id            SERIAL PRIMARY KEY,
+      name          TEXT NOT NULL,
+      email         TEXT NOT NULL UNIQUE,
+      role          TEXT NOT NULL CHECK (role IN ('waiter', 'delivery')),
+      password_hash TEXT NOT NULL,
+      demo          BOOLEAN NOT NULL DEFAULT false,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS staff_email TEXT;
+  `)
+  const seeded = await pool.query("SELECT 1 FROM app_settings WHERE key = 'staff_seeded'")
+  if (!seeded.rows.length) {
+    for (const [id, role, name] of DEMO_HIRES) {
+      await pool.query(
+        `INSERT INTO staff_accounts (name, email, role, password_hash, demo)
+         VALUES ($1, $2, $3, $4, true) ON CONFLICT (email) DO NOTHING`,
+        [name, `${id}@redcat.com`, role, await hashPassword(`${id}123`)],
+      )
+    }
+    await pool.query("INSERT INTO app_settings (key, value) VALUES ('staff_seeded', '1') ON CONFLICT (key) DO NOTHING")
+  }
 
   // The order NUMBER the staff and the customer see ("#22"). It is not the
   // database id: it counts the orders of one day and starts again at 1 after

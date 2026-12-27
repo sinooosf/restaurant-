@@ -16,11 +16,12 @@ import adminChatbot from './admin-chatbot'
 import adminLogin from './admin-login'
 import adminAssistant from './admin-assistant'
 import adminSettings from './admin-settings'
+import adminStaff from './admin-staff'
 
 const FILES = [
   common, customer, chatbot,
   adminLayout, adminUi, adminOverview, adminOrders, adminReports, adminNewOrder, adminMenu,
-  adminTables, adminChatbot, adminLogin, adminAssistant, adminSettings,
+  adminTables, adminChatbot, adminLogin, adminAssistant, adminSettings, adminStaff,
 ]
 
 export const DICTIONARIES = { en: {}, fr: {}, ar: {} }
