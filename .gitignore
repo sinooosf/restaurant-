@@ -1,1 +1,3 @@
 backend/scripts/.bulk-orders.json
+.neon
+node_modules/
