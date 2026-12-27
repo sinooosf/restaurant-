@@ -419,7 +419,7 @@ function RowMenu({ order, busy, onChange }) {
 
       {open && (
         <div className="absolute end-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-xl border border-white/10 bg-[#141417] py-1 shadow-2xl shadow-black/60">
-          {next && (
+          {next && canSetStatus(role, next.to) && (
             <MenuButton onClick={() => { setOpen(false); onChange(order, next.to) }}>{t(next.labelKey)}</MenuButton>
           )}
           <MenuButton onClick={() => { setOpen(false); printKitchenTicket(order, { t, lang }) }}>{t('admin.orders.print')}</MenuButton>
@@ -586,7 +586,7 @@ function OrderModal({ order, busy, onChange, onClose }) {
             {t('admin.orders.cancelOrder')}
           </GhostButton>
         )}
-        {next && (
+        {next && canSetStatus(role, next.to) && (
           <PrimaryButton disabled={busy} onClick={() => onChange(order, next.to)}>
             {busy ? t('admin.orders.saving') : t(next.labelKey)}
           </PrimaryButton>
