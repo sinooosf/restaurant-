@@ -3,6 +3,16 @@ import { adminLogin } from '../services/api'
 
 const AdminAuthContext = createContext(null)
 const STORAGE_KEY = 'mtc-admin-password'
+const STAFF_KEY = 'mtc-admin-staff'
+const OWNER = { role: 'owner', name: 'Owner' }
+
+function savedStaff() {
+  try {
+    return JSON.parse(localStorage.getItem(STAFF_KEY)) || OWNER
+  } catch {
+    return OWNER
+  }
+}
 
 // Deliberately simple: the "session" is just the password itself, kept in
 // localStorage and resent with every admin request (see services/api.js).
@@ -12,14 +22,21 @@ const STORAGE_KEY = 'mtc-admin-password'
 export function AdminAuthProvider({ children }) {
   const [password, setPassword] = useState(() => localStorage.getItem(STORAGE_KEY) || '')
 
+  const [staff, setStaff] = useState(savedStaff)
+
   const login = useCallback(async (candidate) => {
-    await adminLogin(candidate) // throws if wrong — let the caller catch it
+    const result = await adminLogin(candidate) // throws if wrong — let the caller catch it
+    const who = { role: result?.role || 'owner', name: result?.name || 'Owner' }
+    localStorage.setItem(STAFF_KEY, JSON.stringify(who))
+    setStaff(who)
     localStorage.setItem(STORAGE_KEY, candidate)
     setPassword(candidate)
+    return who
   }, [])
 
   const logout = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(STAFF_KEY)
     setPassword('')
   }, [])
 
@@ -31,7 +48,7 @@ export function AdminAuthProvider({ children }) {
   }, [logout])
 
   return (
-    <AdminAuthContext.Provider value={{ password, isAuthed: Boolean(password), login, logout }}>
+    <AdminAuthContext.Provider value={{ password, staff, isAuthed: Boolean(password), login, logout }}>
       {children}
     </AdminAuthContext.Provider>
   )

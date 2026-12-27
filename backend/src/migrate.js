@@ -102,6 +102,9 @@ export async function ensureSchema() {
     );
   `)
 
+  // Which staff role turned alerts on, so each one only gets its own.
+  await pool.query("ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'owner'")
+
   // The order NUMBER the staff and the customer see ("#22"). It is not the
   // database id: it counts the orders of one day and starts again at 1 after
   // midnight (restaurant time zone). `order_day` is the day an order belongs to.

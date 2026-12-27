@@ -1,7 +1,16 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
+  ArrowLeft,
+  Banknote,
+  Bike,
+  Briefcase,
+  ChefHat,
+  Crown,
+  HandPlatter,
+  Mail,
+  UserRound,
   Globe,
   Eye,
   EyeOff,
@@ -10,14 +19,22 @@ import {
   Utensils,
 } from 'lucide-react'
 import { useAdminAuth } from './AdminAuthContext'
+import { PEOPLE, ROLES, homeOf } from './roles'
 import { useLanguage } from '../i18n/LanguageContext'
 import { Dropdown } from './components/ui'
 
-export default function AdminLogin() {
-  const { login } = useAdminAuth()
+const ICONS = { owner: Crown, manager: Briefcase, cook: ChefHat, waiter: HandPlatter, cashier: Banknote, delivery: Bike }
+const TILE = 'flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-start text-sm font-semibold text-white transition hover:border-[#E50914]/70 hover:bg-white/[0.1]'
+const BACK = 'mt-5 inline-flex items-center gap-2 text-xs text-white/55 hover:text-white'
+
+// /admin/login shows the roles; /admin/<role> signs that role in.
+export default function AdminLogin({ role }) {
+  const { login, isAuthed, staff } = useAdminAuth()
   const navigate = useNavigate()
   const { t, lang, setLang, languages } = useLanguage()
 
+  const [person, setPerson] = useState(null) // waiter or delivery: who
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
@@ -26,20 +43,26 @@ export default function AdminLogin() {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    if (!password) return
+    // Only the owner may leave the email empty and use the main admin password.
+    if (!password || (!email.trim() && role !== 'owner')) return
 
     setLoading(true)
     setError('')
 
     try {
-      await login(password)
-      navigate('/admin', { replace: true })
+      const who = await login(email.trim() ? `${email.trim()}:${password}` : password)
+      navigate(homeOf(who.role), { replace: true })
     } catch (err) {
       setError(err.message || t('admin.login.incorrect'))
     } finally {
       setLoading(false)
     }
   }
+
+  if (isAuthed && !loading) return <Navigate to={homeOf(staff.role)} replace />
+
+  const people = PEOPLE[role]
+  const choosing = !role || (people && !person)
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-[#080808] text-white">
@@ -177,10 +200,64 @@ export default function AdminLogin() {
                 </div>
 
                 {/* Form */}
+                {!role && (
+                  <div className="mt-8 grid grid-cols-2 gap-3">
+                    {ROLES.map((id) => {
+                      const Icon = ICONS[id]
+                      return (
+                        <Link key={id} to={`/admin/${id}`} className={TILE}>
+                          <Icon size={20} className="shrink-0 text-[#E50914]" />
+                          {t(`admin.login.role.${id}`)}
+                        </Link>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {role && choosing && (
+                  <div className="mt-8">
+                    <p className="mb-3 text-sm font-semibold text-white">{t('admin.login.who')}</p>
+                    <div className="grid gap-3">
+                      {people.map((entry) => (
+                        <button key={entry[0]} type="button" onClick={() => setPerson(entry)} className={TILE}>
+                          <UserRound size={20} className="text-[#E50914]" />
+                          {entry[1]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {!choosing && (
                 <form
                   onSubmit={handleSubmit}
                   className="mt-8"
                 >
+
+                  <p className="mb-4 text-sm font-semibold text-white">
+                    {t(`admin.login.role.${role}`)}{person && ` · ${person[1]}`}
+                  </p>
+
+                  <label htmlFor="admin-email" className="mb-2 block text-xs font-medium uppercase tracking-wider text-white/55">
+                    {t('admin.login.email')}
+                  </label>
+                  <div className="relative mb-4">
+                    <Mail size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/30" />
+                    <input
+                      id="admin-email"
+                      type="email"
+                      value={email}
+                      onChange={(event) => {
+                        setEmail(event.target.value)
+                        if (error) setError('')
+                      }}
+                      placeholder={`${person?.[0] || role}@redcat.com`}
+                      required={role !== 'owner'}
+                      autoFocus
+                      autoComplete="username"
+                      className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.06] ps-12 pe-4 text-sm text-white outline-none placeholder:text-white/25 focus:border-[#E50914]/70"
+                    />
+                  </div>
 
                   <label
                     htmlFor="admin-password"
@@ -205,7 +282,6 @@ export default function AdminLogin() {
                         if (error) setError('')
                       }}
                       placeholder={t('admin.login.placeholder')}
-                      autoFocus
                       autoComplete="current-password"
                       className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.06] ps-12 pe-12 text-sm text-white outline-none transition placeholder:text-white/25 hover:border-white/20 focus:border-[#E50914]/70 focus:bg-white/[0.08] focus:ring-4 focus:ring-[#E50914]/10"
                     />
@@ -264,6 +340,13 @@ export default function AdminLogin() {
                   </button>
 
                 </form>
+                )}
+
+                {role && (
+                  <Link to="/admin/login" className={BACK}>
+                    <ArrowLeft size={14} className="rtl:-scale-x-100" /> {t('admin.login.back')}
+                  </Link>
+                )}
 
                 {/* Security */}
                 <div className="mt-7 flex items-center justify-center gap-2 text-[11px] text-white/25">

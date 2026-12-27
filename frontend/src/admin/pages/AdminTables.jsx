@@ -18,6 +18,7 @@ import {
 import QRCode from 'qrcode'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAdminAuth } from '../AdminAuthContext'
+import { isBoss } from '../roles'
 import {
   adminCreateTable,
   adminDeleteTable,
@@ -70,7 +71,8 @@ function defaultPosition(index, total) {
 }
 
 export default function AdminTables() {
-  const { password } = useAdminAuth()
+  const { password, staff } = useAdminAuth()
+  const boss = isBoss(staff?.role || 'owner')
   const { t, lang, tableLabel } = useLanguage()
 
   const [tables, setTables] = useState(null)
@@ -175,9 +177,11 @@ export default function AdminTables() {
                   <GhostButton className="h-10" onClick={() => setDialog('links')}>
                     <Link2 size={15} /> {t('admin.tables.qrLinks')}
                   </GhostButton>
-                  <PrimaryButton className="h-10" onClick={() => setDialog('add')}>
-                    <Plus size={16} /> {t('admin.tables.addTable')}
-                  </PrimaryButton>
+                  {boss && (
+                    <PrimaryButton className="h-10" onClick={() => setDialog('add')}>
+                      <Plus size={16} /> {t('admin.tables.addTable')}
+                    </PrimaryButton>
+                  )}
                 </div>
               </div>
 
@@ -562,6 +566,7 @@ function MenuPopup({ menu, floorRef, children }) {
 }
 
 function TableMenu({ table, busy, onSeats, onStatus, onRemove, onClose }) {
+  const boss = isBoss(useAdminAuth().staff?.role || 'owner')
   const { t, tableLabel } = useLanguage()
   const ref = useRef(null)
   useClickOutside(ref, onClose, true)
@@ -632,6 +637,7 @@ function TableMenu({ table, busy, onSeats, onStatus, onRemove, onClose }) {
         </div>
       )}
 
+      {boss && (
       <button
         type="button"
         disabled={busy || table.state === 'occupied'}
@@ -640,6 +646,7 @@ function TableMenu({ table, busy, onSeats, onStatus, onRemove, onClose }) {
       >
         <Trash2 size={14} /> {t('admin.tables.removeTable')}
       </button>
+      )}
     </div>
   )
 }

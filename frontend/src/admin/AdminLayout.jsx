@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useSettings } from '../data/settings'
 import { useAdminAuth } from './AdminAuthContext'
+import { canOpen, homeOf } from './roles'
 import { AdminShellProvider, useAdminShell } from './AdminShellContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { orderTableLabel } from './components/format'
@@ -46,7 +47,7 @@ export default function AdminLayout() {
 }
 
 function Shell() {
-  const { logout } = useAdminAuth()
+  const { logout, staff } = useAdminAuth()
   const site = useSettings()
   const { summary, navOpen, setNavOpen } = useAdminShell()
   const { pathname } = useLocation()
@@ -61,6 +62,8 @@ function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+
+  if (!canOpen(staff.role, pathname)) return <Navigate to={homeOf(staff.role)} replace />
 
   return (
     // "admin-theme" gives the whole dashboard its own colors (see index.css).
@@ -112,7 +115,7 @@ function Shell() {
 
         {/* Navigation */}
         <nav className="relative mt-4 flex flex-col gap-2 px-3">
-          {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end, badge }) => (
+          {NAV_ITEMS.filter((item) => canOpen(staff.role, item.to)).map(({ to, labelKey, icon: Icon, end, badge }) => (
             <NavLink
               key={to}
               to={to}
@@ -148,6 +151,9 @@ function Shell() {
         {/* Logout */}
         <div className="relative mt-auto px-3 pb-6">
           <AlertsSwitch />
+          <p className="truncate px-5 pb-2 text-xs text-white/60">
+            {staff.name}{staff.name.toLowerCase() !== staff.role && ` · ${t(`admin.login.role.${staff.role}`)}`}
+          </p>
           <button
             type="button"
             onClick={logout}
@@ -208,6 +214,7 @@ function MobileTopBar() {
 // Phones and tablets: every page one tap away at the bottom of the screen.
 function MobileTabBar() {
   const { summary } = useAdminShell()
+  const { staff } = useAdminAuth()
   const { t } = useLanguage()
   const barRef = useRef(null)
 
@@ -223,7 +230,7 @@ function MobileTabBar() {
       aria-label="Dashboard"
       className="fixed inset-x-0 bottom-0 z-20 flex overflow-x-auto border-t border-white/10 bg-[#0b0b0d]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end, badge }) => (
+      {NAV_ITEMS.filter((item) => canOpen(staff.role, item.to)).map(({ to, labelKey, icon: Icon, end, badge }) => (
         <NavLink
           key={to}
           to={to}

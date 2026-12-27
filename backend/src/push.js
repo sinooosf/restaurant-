@@ -40,10 +40,13 @@ export function _setSender(fn) {
 
 // Sends to every saved browser. Never throws and never makes the caller wait:
 // a customer's order must not fail because a notification did.
-export async function sendPush(payload) {
+export async function sendPush(payload, roles) {
   try {
     await getVapid()
-    const rows = (await pool.query('SELECT endpoint, p256dh, auth FROM push_subscriptions')).rows
+    const rows = (await pool.query(
+      'SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE $1::text[] IS NULL OR role = ANY($1)',
+      [roles || null],
+    )).rows
     const body = JSON.stringify(payload)
     await Promise.all(
       rows.map(async (row) => {
@@ -72,7 +75,7 @@ export function notifyNewOrder(order) {
     body: items || 'A new order is waiting.',
     tag: `order-${order.id}`,
     url: '/admin/orders',
-  })
+  }, ['owner', 'manager', 'cook', 'waiter', 'cashier', ...(order.tableId === 'delivery' ? ['delivery'] : [])])
 }
 
 export function notifyWaiterCall(call) {
@@ -81,5 +84,5 @@ export function notifyWaiterCall(call) {
     body: 'Tap to open the dashboard.',
     tag: `waiter-${call.id}`,
     url: '/admin',
-  })
+  }, ['owner', 'manager', 'waiter'])
 }

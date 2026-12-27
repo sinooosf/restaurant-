@@ -22,6 +22,7 @@ import {
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAdminAuth } from '../AdminAuthContext'
 import { useAdminShell } from '../AdminShellContext'
+import { canSetStatus } from '../roles'
 import { printKitchenTicket } from '../printTicket'
 import {
   adminFetchOrders,
@@ -59,7 +60,10 @@ const PAGE_SIZE = 10
 const POLL_MS = 5000
 
 export default function AdminOrders() {
-  const { password } = useAdminAuth()
+  const { password, staff } = useAdminAuth()
+  const role = staff?.role || 'owner'
+  // Money totals are not for the kitchen, waiters or drivers.
+  const seesMoney = ['owner', 'manager', 'cashier'].includes(role)
   const { refreshSummary } = useAdminShell()
   const { t, lang } = useLanguage()
 
@@ -79,7 +83,7 @@ export default function AdminOrders() {
     try {
       const [orders, stats] = await Promise.all([
         adminFetchOrders(password, range),
-        adminFetchOverview(password, range),
+        seesMoney ? adminFetchOverview(password, range) : null,
       ])
       setData(orders)
       setOverview(stats)
@@ -157,18 +161,20 @@ export default function AdminOrders() {
 
       <ErrorBanner message={error} onClose={() => setError('')} />
 
-      {!data || !overview ? (
+      {!data || (seesMoney && !overview) ? (
         <div className="flex justify-center py-32">
           <Spinner className="h-8 w-8" />
         </div>
       ) : (
         <>
+          {overview && (
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
             <StatCard icon={<ClipboardList size={26} />} tone="red" label={t('admin.orders.totalOrders')} value={overview.current.orders} delta={percentChange(overview.current.orders, overview.previous.orders)} sub={vs} />
             <StatCard icon={<CircleDollarSign size={28} />} tone="green" label={t('admin.orders.totalSales')} value={money(overview.current.revenue, lang)} delta={percentChange(overview.current.revenue, overview.previous.revenue)} sub={vs} />
             <StatCard icon={<UsersRound size={26} />} tone="orange" label={t('admin.orders.avgOrder')} value={money(overview.current.avg, lang)} delta={percentChange(overview.current.avg, overview.previous.avg)} sub={vs} />
             <StatCard icon={<Star size={26} fill="currentColor" />} tone="purple" label={t('admin.orders.completedOrders')} value={overview.current.completed} delta={percentChange(overview.current.completed, overview.previous.completed)} sub={vs} />
           </div>
+          )}
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 2xl:grid-cols-[minmax(0,1fr)_330px]">
             {/* All orders */}
@@ -397,7 +403,8 @@ function RowMenu({ order, busy, onChange }) {
   useClickOutside(ref, () => setOpen(false), open)
 
   const next = NEXT_STATUS[order.status]
-  const canCancel = order.status !== 'cancelled' && order.status !== 'completed'
+  const role = useAdminAuth().staff?.role || 'owner'
+  const canCancel = order.status !== 'cancelled' && order.status !== 'completed' && canSetStatus(role, 'cancelled')
 
   return (
     <div ref={ref} className="relative">
@@ -520,7 +527,8 @@ function RecentActivity({ orders }) {
 function OrderModal({ order, busy, onChange, onClose }) {
   const { t, lang } = useLanguage()
   const next = NEXT_STATUS[order.status]
-  const canCancel = order.status !== 'cancelled' && order.status !== 'completed'
+  const role = useAdminAuth().staff?.role || 'owner'
+  const canCancel = order.status !== 'cancelled' && order.status !== 'completed' && canSetStatus(role, 'cancelled')
 
   return (
     <Modal

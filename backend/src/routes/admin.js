@@ -6,6 +6,7 @@ import { TZ, dayStartSql, TABLE_ORDER_SQL } from '../time.js'
 import { daysBetween, resolveRange } from '../reportRange.js'
 import { placeOrder } from '../placeOrder.js'
 import { getVapid } from '../push.js'
+import { roleGuard } from '../staff.js'
 import { getSettings, saveSettings } from '../siteSettings.js'
 import { MAX_DISH_NOTE, checkDish, cleanNote, isInt, isText, normalizeTableId, numericId, safeTextId } from '../validate.js'
 import {
@@ -26,10 +27,11 @@ router.post('/login', (req, res) => {
   const { password } = req.body || {}
   const problem = checkAdminPassword(req, password)
   if (problem) return sendAuthError(res, problem)
-  res.json({ ok: true })
+  res.json({ ok: true, ...req.staff })
 })
 
 router.use(requireAdmin)
+router.use(roleGuard(pool))
 
 // Every :id in a URL is checked for NUL bytes / absurd length first.
 router.param('id', safeTextId)
@@ -599,6 +601,10 @@ router.get('/orders', async (req, res, next) => {
       ? req.query.range
       : req.query.scope === 'all' ? 'all' : 'today'
     const cond = rangeCondition(range)
+    if (req.staff.role === 'delivery') {
+      cond.params.push(DELIVERY_TABLE_ID)
+      cond.sql = `${cond.sql} AND table_id = $${cond.params.length}`
+    }
 
     const ordersResult = await pool.query(
       `SELECT * FROM orders WHERE ${cond.sql} ORDER BY created_at DESC LIMIT 1000`,
@@ -663,21 +669,27 @@ router.patch('/waiter-calls/:id/resolve', numericId, async (req, res, next) => {
 // "Orders" in the sidebar and the notification bell.
 router.get('/summary', async (req, res, next) => {
   try {
+    const { role } = req.staff
+    // Delivery staff are only told about delivery orders.
+    const only = role === 'delivery' ? [DELIVERY_TABLE_ID] : []
+    const onlySql = only.length ? 'AND table_id = $1' : ''
     // The three questions are independent, so ask them at the same time.
     const [pending, count, waiterCalls] = await Promise.all([
       pool.query(
         `SELECT * FROM orders
           WHERE status IN ('preparing', 'almost')
-            AND created_at > now() - interval '12 hours'
+            AND created_at > now() - interval '12 hours' ${onlySql}
           ORDER BY created_at DESC
           LIMIT 8`,
+        only,
       ),
       pool.query(
         `SELECT COUNT(*)::int AS n FROM orders
           WHERE status IN ('preparing', 'almost')
-            AND created_at > now() - interval '12 hours'`,
+            AND created_at > now() - interval '12 hours' ${onlySql}`,
+        only,
       ),
-      openWaiterCalls(),
+      ['owner', 'manager', 'waiter'].includes(role) ? openWaiterCalls() : [],
     ])
     res.json({
       pendingCount: count.rows[0].n,
@@ -734,9 +746,9 @@ router.post('/push/subscribe', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid push subscription.' })
     }
     await pool.query(
-      `INSERT INTO push_subscriptions (endpoint, p256dh, auth) VALUES ($1, $2, $3)
-       ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth`,
-      [endpoint, keys.p256dh, keys.auth],
+      `INSERT INTO push_subscriptions (endpoint, p256dh, auth, role) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, role = EXCLUDED.role`,
+      [endpoint, keys.p256dh, keys.auth, req.staff.role],
     )
     res.status(201).json({ ok: true })
   } catch (err) {

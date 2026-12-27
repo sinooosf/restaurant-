@@ -1,9 +1,10 @@
 import { Suspense, lazy } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { LanguageProvider } from './i18n/LanguageContext'
 import { AdminAuthProvider } from './admin/AdminAuthContext'
 import AdminLayout from './admin/AdminLayout'
 import AdminLogin from './admin/AdminLogin'
+import { ROLES } from './admin/roles'
 import { Spinner } from './admin/components/ui'
 
 // Each dashboard page is downloaded only when it is opened.
@@ -28,6 +29,12 @@ export default function AdminApp() {
     <AdminAuthProvider>
       <Routes>
         <Route path="login" element={<AdminLogin />} />
+        {ROLES.map((role) => (
+          <Route key={role} path={role} element={<AdminLogin key={role} role={role} />} />
+        ))}
+        {/* Common spellings */}
+        <Route path="maneger" element={<Navigate to="/admin/manager" replace />} />
+        <Route path="dilevery" element={<Navigate to="/admin/delivery" replace />} />
         <Route element={<AdminLayout />}>
           <Route index element={page(<AdminOverview />)} />
           <Route path="new-order" element={page(<AdminNewOrder />)} />

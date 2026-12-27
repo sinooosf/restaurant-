@@ -1,4 +1,5 @@
 import { timingSafeEqual, createHash } from 'node:crypto'
+import { findStaff } from '../staff.js'
 
 // Every admin-only route is protected by this one check: the request must
 // carry the correct password in an `x-admin-password` header. There's no
@@ -70,12 +71,19 @@ export function checkAdminPassword(req, provided) {
     }
   }
 
+  const staff = findStaff(provided)
+  if (staff) {
+    req.staff = staff
+    return null
+  }
+
   if (!samePassword(provided, expected)) {
     recordFailure(key)
     return { status: 401, error: 'Incorrect admin password.' }
   }
 
   failures.delete(key)
+  req.staff = { role: 'owner', name: 'Owner' }
   return null
 }
 
