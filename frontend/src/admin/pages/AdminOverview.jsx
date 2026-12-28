@@ -88,7 +88,7 @@ function Content({ data, orders, tables, isToday }) {
     { key: 'totalSales', icon: ShoppingBag, color: '#ff5838', value: formatMoney(current.revenue), now: current.revenue, before: previous.revenue, spark: hours.map((h) => h.revenue) },
     { key: 'totalOrders', icon: ClipboardList, color: '#4c9db0', value: current.orders, now: current.orders, before: previous.orders, spark: hours.map((h) => h.orders) },
     { key: 'itemsSold', icon: UtensilsCrossed, color: '#16a34a', value: current.items ?? 0, now: current.items, before: previous.items },
-    { key: 'avgOrder', icon: Receipt, color: '#4c9db0', value: formatMoney(current.avg), now: current.avg, before: previous.avg },
+    { key: 'avgOrder', icon: Receipt, color: '#1e293b', value: formatMoney(current.avg), now: current.avg, before: previous.avg },
   ]
 
   return (
@@ -108,7 +108,7 @@ function Content({ data, orders, tables, isToday }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
         <BestSellers items={[...(data.topItems || [])].sort((a, b) => b.quantity - a.quantity)} />
         <Card className="min-w-0 p-4 sm:p-5">
-          <CardTitle icon={<ChartColumn size={20} />} title={t('admin.overview.salesShort')} />
+          <CardTitle tone="teal" icon={<ChartColumn size={20} />} title={t('admin.overview.salesShort')} />
           <SalesBars hours={hours} />
         </Card>
       </div>
@@ -119,22 +119,22 @@ function Content({ data, orders, tables, isToday }) {
 function Stat({ icon: Icon, color, label, value, now, before, spark, vs }) {
   const delta = percentChange(now ?? 0, before ?? 0)
   return (
-    <Card className="flex min-w-0 items-center gap-3 p-3 sm:p-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white sm:h-12 sm:w-12" style={{ backgroundColor: color }}>
+    <Card className="flex min-w-0 items-center gap-3 !border-transparent p-3 text-white sm:p-4" style={{ backgroundColor: color }}>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-md sm:h-12 sm:w-12" style={{ color }}>
         <Icon size={20} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-[#64748b]">{label}</p>
-        <p className="break-words text-lg font-bold leading-tight text-fg sm:text-2xl">{value}</p>
+        <p className="text-xs font-medium text-white/90">{label}</p>
+        <p className="break-words text-lg font-bold leading-tight sm:text-2xl">{value}</p>
         {delta !== null && (
-          <p className="text-xs text-[#64748b]">
-            <span dir="ltr" className={`inline-block font-semibold ${delta >= 0 ? 'text-[#16a34a]' : 'text-[#dc2626]'}`}>
+          <p className="text-xs text-white/85">
+            <span dir="ltr" className="inline-block font-semibold text-white">
               {delta >= 0 ? '↑ +' : '↓ '}{delta}%
             </span>{' '}{vs}
           </p>
         )}
       </div>
-      {spark && <Spark values={spark} color={color} />}
+      {spark && <Spark values={spark} color="rgba(255,255,255,0.85)" />}
     </Card>
   )
 }
@@ -168,7 +168,7 @@ function OrdersMix({ byType }) {
 
   return (
     <Card className="min-w-0 p-4 sm:p-5">
-      <CardTitle icon={<PieChart size={20} />} title={t('admin.overview.posTitle')} />
+      <CardTitle tone="teal" icon={<PieChart size={20} />} title={t('admin.overview.posTitle')} />
       <div className="mt-5 flex flex-wrap items-center justify-center gap-6">
         <div
           className="flex h-36 w-36 shrink-0 items-center justify-center rounded-full"
@@ -206,6 +206,7 @@ function FloorPlan({ tables }) {
   return (
     <Card className="flex min-w-0 flex-col p-4 sm:p-5">
       <CardTitle
+        tone="charcoal"
         icon={<Armchair size={20} />}
         title={t('admin.overview.floorTitle')}
         action={canOpen(staff.role, '/admin/tables') && (
@@ -256,6 +257,7 @@ function Incoming({ orders }) {
   return (
     <Card className="flex h-full min-w-0 flex-col p-4 sm:p-5">
       <CardTitle
+        tone="orange"
         icon={<Zap size={20} />}
         title={t('admin.overview.incoming')}
         action={<Link to="/admin/orders" className="whitespace-nowrap text-sm font-medium text-[#ff5838]">{t('admin.overview.viewAll')}</Link>}
@@ -301,7 +303,7 @@ function BestSellers({ items }) {
   const max = Math.max(1, ...items.map((item) => item.quantity))
   return (
     <Card className="min-w-0 p-4 sm:p-5">
-      <CardTitle icon={<Flame size={20} />} title={t('admin.overview.bestSellers')} />
+      <CardTitle tone="charcoal" icon={<Flame size={20} />} title={t('admin.overview.bestSellers')} />
       {!items.length && <p className="py-10 text-center text-sm text-[#94a3b8]">{t('admin.overview.noOrdersYet')}</p>}
       <ul className="mt-4 space-y-3.5" lang={lang}>
         {items.map((item) => (

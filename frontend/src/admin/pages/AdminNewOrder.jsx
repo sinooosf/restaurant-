@@ -330,8 +330,8 @@ export default function AdminNewOrder() {
         {/* Computers: the order sits beside the dishes */}
         {isDesktop && (
           <div className="lg:sticky lg:top-4 lg:self-start">
-            <Card className="p-5">
-              <CardTitle title={t('admin.newOrder.summary')} />
+            <Card className="p-4 sm:p-5">
+              <CardTitle tone="charcoal" title={t('admin.newOrder.summary')} />
               <div className="mt-4">{summaryPanel}</div>
             </Card>
           </div>

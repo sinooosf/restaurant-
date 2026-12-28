@@ -170,7 +170,7 @@ export default function AdminTables() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
             {/* The floor takes the whole left side */}
             <Card className="min-w-0 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="card-head card-head-soft flex flex-wrap items-center justify-between gap-3">
                 <CardTitle icon={<LayoutGrid size={22} />} title={t('admin.tables.floor')} />
                 <div className="flex flex-wrap items-center gap-2">
                   <GhostButton className="h-10" onClick={() => setDialog('links')}>
@@ -223,8 +223,8 @@ export default function AdminTables() {
 
             {/* Right column */}
             <div className="space-y-4">
-              <Card className="p-5">
-                <CardTitle icon={<Armchair size={22} />} title={t('admin.tables.statusPanel')} />
+              <Card className="p-4 sm:p-5">
+                <CardTitle tone="charcoal" icon={<Armchair size={22} />} title={t('admin.tables.statusPanel')} />
                 <ul className="mt-3 divide-y divide-fg/[0.06]">
                   {floor.map((tb) => {
                     const s = STATE[tb.state]

@@ -178,8 +178,8 @@ export default function AdminOrders() {
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 2xl:grid-cols-[minmax(0,1fr)_330px]">
             {/* All orders */}
-            <Card className="min-w-0 p-4 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <Card className="min-w-0 p-4 sm:p-5">
+              <div className="card-head card-head-soft flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <CardTitle icon={<List size={24} />} title={t('admin.orders.allOrders')} />
 
                 <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
@@ -449,10 +449,10 @@ function OrderStatusPanel({ counts }) {
   const rows = ['preparing', 'almost', 'ready', 'completed', 'cancelled']
 
   return (
-    <Card className="p-4 sm:p-6">
-      <div className="flex items-center justify-between">
+    <Card className="p-4 sm:p-5">
+      <div className="card-head card-head-charcoal flex items-center justify-between">
         <CardTitle icon={<LifeBuoy size={24} />} title={t('admin.orders.statusPanel')} />
-        <span className="flex items-center gap-1.5 rounded-full bg-fg/[0.06] px-3 py-1 text-xs text-fg/85">
+        <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs text-fg/85">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff5838]" /> {t('admin.orders.live')}
         </span>
       </div>
@@ -498,8 +498,8 @@ function RecentActivity({ orders }) {
     })
 
   return (
-    <Card className="p-4 sm:p-6">
-      <CardTitle icon={<Zap size={24} fill="currentColor" />} title={t('admin.orders.recent')} />
+    <Card className="p-4 sm:p-5">
+      <CardTitle tone="teal" icon={<Zap size={24} fill="currentColor" />} title={t('admin.orders.recent')} />
 
       <ul className="mt-4 space-y-4">
         {items.length === 0 && <li className="py-4 text-center text-sm text-fg/40">{t('admin.orders.nothingYet')}</li>}

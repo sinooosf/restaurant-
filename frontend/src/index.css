@@ -96,7 +96,7 @@ body {
    the whole dashboard at once.
    ------------------------------------------------------------------------- */
 .admin-theme {
-  --color-ink: #f8fafc;
+  --color-ink: #f1f5f9;
   --color-panel: #ffffff;
   --color-panel-light: #f1f5f9;
   --color-line: #e2e8f0;
@@ -109,10 +109,37 @@ body {
   font-family: "Inter", "Poppins", system-ui, sans-serif;
   color: #0f172a;
   color-scheme: light;
+
+  --color-emerald-600: #16a34a;
+  --color-red-600: #dc2626;
 }
 
+/* Colored title bands on dashboard cards (cards padded p-4 sm:p-5) */
+.admin-theme .card-head {
+  margin: -1rem -1rem 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 15px 15px 0 0;
+}
+@media (min-width: 640px) {
+  .admin-theme .card-head {
+    margin: -1.25rem -1.25rem 1rem;
+    padding: 0.9rem 1.25rem;
+  }
+}
+/* a title inside a band that also holds buttons */
+.admin-theme .card-head .card-head { margin: 0; padding: 0; }
+.admin-theme .card-head-orange { background: #ff5838; }
+.admin-theme .card-head-teal { background: #4c9db0; }
+.admin-theme .card-head-charcoal { background: #1e293b; }
+.admin-theme .card-head-soft { background: #e9f5f8; border-bottom: 2px solid #4c9db0; }
+.admin-theme :is(.card-head-orange, .card-head-teal, .card-head-charcoal) :is(h2, h2 + p, .card-icon, > a) {
+  color: #ffffff;
+}
+
+.admin-theme thead th { background: #f1f5f9; }
+
 body:has(.admin-theme) {
-  background-color: #f8fafc;
+  background-color: #f1f5f9;
 }
 
 .admin-theme .font-script {

@@ -14,7 +14,6 @@ import {
   QrCode,
   Settings,
   Utensils,
-  UsersRound,
 } from 'lucide-react'
 import { useSettings } from '../data/settings'
 import { useAdminAuth } from './AdminAuthContext'
@@ -32,7 +31,6 @@ const NAV_ITEMS = [
   { to: '/admin/menu', labelKey: 'admin.layout.nav.menu', icon: Utensils },
   { to: '/admin/tables', labelKey: 'admin.layout.nav.tables', icon: Armchair },
   { to: '/admin/chatbot', labelKey: 'admin.layout.nav.chatbot', icon: MessageSquareMore },
-  { to: '/admin/staff', labelKey: 'admin.layout.nav.staff', icon: UsersRound },
   { to: '/admin/settings', labelKey: 'admin.layout.nav.settings', icon: Settings },
 ]
 
@@ -71,7 +69,7 @@ function Shell() {
 
   return (
     // "admin-theme" gives the whole dashboard its own colors (see index.css).
-    <div className="admin-theme relative min-h-dvh bg-[#f8fafc] text-fg">
+    <div className="admin-theme relative min-h-dvh bg-[#f1f5f9] text-fg">
 
       {/* Dark backdrop behind the slide-over menu (small screens) */}
       {navOpen && (

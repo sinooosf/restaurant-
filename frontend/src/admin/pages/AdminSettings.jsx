@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Settings, Upload } from 'lucide-react'
+import { Phone, Settings, Store, Upload } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAdminAuth } from '../AdminAuthContext'
 import { adminSaveSettings, adminUploadImage, fetchSettings, resolveImage } from '../../services/api'
 import { setSettings } from '../../data/settings'
 import { brandLogo } from '../brand'
+import StaffSection from '../components/StaffSection'
 import { prepareImage } from '../../utils/prepareImage'
-import { Card, ErrorBanner, Field, GhostButton, PageTop, PrimaryButton, Spinner } from '../components/ui'
+import { Card, CardTitle, ErrorBanner, Field, GhostButton, PageTop, PrimaryButton, Spinner } from '../components/ui'
 
 const CONTACT = ['phone', 'email', 'address', 'hours']
 
 export default function AdminSettings() {
-  const { password } = useAdminAuth()
+  const { password, staff } = useAdminAuth()
+  // The manager only looks after the staff; the rest is the owner's.
+  const owner = (staff?.role || 'owner') === 'owner'
   const { t } = useLanguage()
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
@@ -20,8 +23,8 @@ export default function AdminSettings() {
 
   // Fetched here (not from the cache) so a failed load can never be saved back.
   useEffect(() => {
-    fetchSettings().then(setForm).catch((err) => setError(err.message))
-  }, [])
+    if (owner) fetchSettings().then(setForm).catch((err) => setError(err.message))
+  }, [owner])
 
   const change = (key, value) => {
     setSaved(false)
@@ -67,16 +70,16 @@ export default function AdminSettings() {
 
   return (
     <div className="space-y-6">
-      <PageTop icon={<Settings size={34} />} title={t('admin.settings.title')} subtitle={t('admin.settings.subtitle')} />
+      <PageTop icon={<Settings size={34} />} title={t('admin.settings.title')} subtitle={t(owner ? 'admin.settings.subtitle' : 'admin.staff.subtitle')} />
       <ErrorBanner message={error} onClose={() => setError('')} />
 
-      {!form ? (
+      {owner && (!form ? (
         !error && <div className="flex justify-center py-24"><Spinner /></div>
       ) : (
         <form onSubmit={save} className="space-y-4">
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="space-y-4 p-5">
-              <h2 className="text-base font-semibold text-fg">{t('admin.settings.brand')}</h2>
+            <Card className="space-y-4 p-4 sm:p-5">
+              <CardTitle tone="orange" icon={<Store size={20} />} title={t('admin.settings.brand')} />
               {input('name', 60)}
               {input('tagline', 80)}
               <div>
@@ -93,8 +96,8 @@ export default function AdminSettings() {
               </div>
             </Card>
 
-            <Card className="space-y-4 p-5">
-              <h2 className="text-base font-semibold text-fg">{t('admin.settings.contact')}</h2>
+            <Card className="space-y-4 p-4 sm:p-5">
+              <CardTitle tone="teal" icon={<Phone size={20} />} title={t('admin.settings.contact')} />
               <p className="text-xs text-fg/45">{t('admin.settings.contactHint')}</p>
               {CONTACT.map((key) => input(key, key === 'address' ? 200 : key === 'phone' ? 40 : 120))}
             </Card>
@@ -105,7 +108,9 @@ export default function AdminSettings() {
             {saved && <span role="status" className="text-sm text-emerald-600">{t('admin.settings.saved')}</span>}
           </div>
         </form>
-      )}
+      ))}
+
+      <StaffSection />
     </div>
   )
 }

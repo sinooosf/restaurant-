@@ -18,7 +18,6 @@ export const homeOf = (role) => PAGES[role]?.[0] || '/admin'
 
 export function canOpen(role, path) {
   const clean = path.replace(/\/+$/, '').toLowerCase()
-  if (role === 'manager') return clean !== '/admin/settings'
   return !PAGES[role] || PAGES[role].includes(clean)
 }
 

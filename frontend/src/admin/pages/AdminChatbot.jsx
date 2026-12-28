@@ -180,7 +180,7 @@ export default function AdminChatbot() {
         {/* Side panels */}
         <div className="flex flex-col gap-4 xl:min-h-0">
           <Card className="flex min-h-0 flex-1 flex-col p-4 max-xl:max-h-[420px] sm:p-5">
-            <CardTitle icon={<Zap size={24} fill="currentColor" />} title={t('admin.chatbot.quickActions')} />
+            <CardTitle tone="orange" icon={<Zap size={24} fill="currentColor" />} title={t('admin.chatbot.quickActions')} />
             <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden pe-1">
               {QUICK_ACTIONS.map(({ icon: Icon, id }) => (
                 <button

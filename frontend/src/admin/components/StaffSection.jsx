@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Trash2, UsersRound } from 'lucide-react'
+import { Trash2, UserPlus, UsersRound } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAdminAuth } from '../AdminAuthContext'
 import { SHARED_ROLES } from '../roles'
 import { adminCreateStaff, adminDeleteStaff, adminFetchStaff } from '../../services/api'
-import { Card, ErrorBanner, Field, GhostButton, Modal, PageTop, PrimaryButton, Spinner } from '../components/ui'
+import { Card, CardTitle, ErrorBanner, Field, GhostButton, Modal, PrimaryButton, Spinner } from './ui'
 
 const EMPTY = { name: '', role: 'waiter', email: '', password: '' }
 const emailFor = (name) => {
@@ -12,7 +12,7 @@ const emailFor = (name) => {
   return slug ? `${slug}@redcat.com` : ''
 }
 
-export default function AdminStaff() {
+export default function StaffSection() {
   const { password } = useAdminAuth()
   const { t } = useLanguage()
   const [staff, setStaff] = useState(null)
@@ -71,13 +71,12 @@ export default function AdminStaff() {
 
   return (
     <div className="space-y-6">
-      <PageTop icon={<UsersRound size={34} />} title={t('admin.staff.title')} subtitle={t('admin.staff.subtitle')} />
       <ErrorBanner message={error} onClose={() => setError('')} />
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5">
+          <CardTitle tone="orange" icon={<UserPlus size={20} />} title={t('admin.staff.add')} />
           <form onSubmit={hire} className="space-y-4">
-            <h2 className="text-base font-semibold text-fg">{t('admin.staff.add')}</h2>
             {input('name', { maxLength: 40 })}
             <Field label={t('admin.staff.job')}>
               <select className="input" value={form.role} onChange={(e) => change('role', e.target.value)}>
@@ -98,8 +97,8 @@ export default function AdminStaff() {
             SHARED_ROLES.map((role) => {
               const list = staff.filter((person) => person.role === role)
               return (
-                <Card key={role} className="p-5">
-                  <h2 className="text-base font-semibold text-fg">{t(`admin.login.role.${role}`)} ({list.length})</h2>
+                <Card key={role} className="p-4 sm:p-5">
+                  <CardTitle tone={role === 'waiter' ? 'teal' : 'charcoal'} icon={<UsersRound size={20} />} title={`${t(`admin.login.role.${role}`)} (${list.length})`} />
                   {!list.length && <p className="mt-3 text-sm text-fg/45">{t('admin.staff.empty')}</p>}
                   <ul className="mt-2 divide-y divide-fg/[0.06]">
                     {list.map((person) => (

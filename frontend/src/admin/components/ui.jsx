@@ -72,7 +72,7 @@ export function useClickOutside(ref, onOutside, active = true) {
 export function Card({ className = '', children, ...rest }) {
   return (
     <section
-      className={`rounded-2xl border border-[#e2e8f0] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] ${className}`}
+      className={`rounded-2xl border border-[#e2e8f0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.09),0_2px_6px_rgba(15,23,42,0.07)] ${className}`}
       {...rest}
     >
       {children}
@@ -80,11 +80,13 @@ export function Card({ className = '', children, ...rest }) {
   )
 }
 
-export function CardTitle({ icon, title, subtitle, action }) {
+// tone paints the title as a colored band across the top of the card. The card
+// must be padded "p-4 sm:p-5" (see .card-head in index.css).
+export function CardTitle({ icon, title, subtitle, action, tone }) {
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className={`flex items-start justify-between gap-3 ${tone ? `card-head card-head-${tone}` : ''}`}>
       <div className="flex items-center gap-3">
-        {icon && <span className="text-[#ff5838]">{icon}</span>}
+        {icon && <span className="card-icon text-[#ff5838]">{icon}</span>}
         <div>
           <h2 className="text-[17px] font-semibold leading-tight text-fg">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-fg/45">{subtitle}</p>}
@@ -97,10 +99,10 @@ export function CardTitle({ icon, title, subtitle, action }) {
 
 const TONES = {
   red: 'bg-[#ff5838]',
-  green: 'bg-emerald-600',
+  green: 'bg-[#16a34a]',
   blue: 'bg-[#4c9db0]',
-  purple: 'bg-violet-500',
-  orange: 'bg-amber-500',
+  purple: 'bg-[#1e293b]',
+  orange: 'bg-[#f59e0b]',
   gray: 'bg-slate-500',
 }
 
@@ -123,12 +125,20 @@ function bigNumberSize(value) {
   return 'text-[22px] sm:text-[30px]'
 }
 
+const STAT_TINTS = {
+  red: '!bg-[#fff1ed] !border-[#ffc9bc]',
+  green: '!bg-[#ecfdf3] !border-[#bbf0cd]',
+  blue: '!bg-[#e9f5f8] !border-[#bfe0e8]',
+  purple: '!bg-[#e9edf4] !border-[#cbd5e1]',
+  orange: '!bg-[#fff8e6] !border-[#fde3a7]',
+  gray: '!bg-[#f8fafc]',
+}
+
 // The big number cards across the top of every page.
 //   delta: a number (percent, shown green/red with an arrow) or null
 export function StatCard({ icon, tone, label, value, delta, sub, children }) {
   return (
-    <Card className="relative overflow-hidden p-3 sm:px-5 sm:py-5">
-      <div className="pointer-events-none absolute -start-8 -top-8 h-28 w-28 rounded-full bg-[#ff5838]/[0.07] blur-2xl" />
+    <Card className={`relative overflow-hidden p-3 sm:px-5 sm:py-5 ${STAT_TINTS[tone] || STAT_TINTS.red}`}>
       <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
         <IconTile tone={tone} className="!h-9 !w-9 !rounded-xl sm:!h-14 sm:!w-14 sm:!rounded-2xl [&_svg]:!h-5 [&_svg]:!w-5 sm:[&_svg]:!h-7 sm:[&_svg]:!w-7">{icon}</IconTile>
 

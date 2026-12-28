@@ -328,12 +328,13 @@ export default function AdminMenu() {
 
             {/* Right column */}
             <div className="space-y-4">
-              <Card className="p-5">
+              <Card className="p-4 sm:p-5">
                 <CardTitle
+                  tone="teal"
                   icon={<List size={22} />}
                   title={t('admin.menu.categories')}
                   action={
-                    <button type="button" onClick={() => setCategoryForm({})} className="text-xs font-medium text-[#ff5838] hover:text-[#e8431f]">
+                    <button type="button" onClick={() => setCategoryForm({})} className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-[#e8431f] shadow-sm">
                       {t('admin.menu.addCategoryLink')}
                     </button>
                   }

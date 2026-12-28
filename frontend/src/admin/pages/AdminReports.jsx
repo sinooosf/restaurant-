@@ -225,8 +225,8 @@ function Content({ data, metric, setMetric }) {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {/* Chart */}
-        <Card className="min-w-0 p-4 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+        <Card className="min-w-0 p-4 sm:p-5">
+          <div className="card-head card-head-soft flex flex-wrap items-start justify-between gap-4">
             <CardTitle
               icon={<ChartColumn size={26} />}
               title={t('admin.reports.chartTitle')}
@@ -261,8 +261,9 @@ function Content({ data, metric, setMetric }) {
         </Card>
 
         {/* Best sellers */}
-        <Card className="min-w-0 p-4 sm:p-6">
+        <Card className="min-w-0 p-4 sm:p-5">
           <CardTitle
+            tone="charcoal"
             icon={<Crown size={24} />}
             title={t('admin.reports.bestTitle')}
             subtitle={t('admin.reports.bestSub')}

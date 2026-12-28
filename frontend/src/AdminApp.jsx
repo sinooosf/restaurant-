@@ -15,7 +15,6 @@ const AdminChatbot = lazy(() => import('./admin/pages/AdminChatbot'))
 const AdminOrders = lazy(() => import('./admin/pages/AdminOrders'))
 const AdminReports = lazy(() => import('./admin/pages/AdminReports'))
 const AdminNewOrder = lazy(() => import('./admin/pages/AdminNewOrder'))
-const AdminStaff = lazy(() => import('./admin/pages/AdminStaff'))
 const AdminSettings = lazy(() => import('./admin/pages/AdminSettings'))
 
 const page = (element) => (
@@ -44,7 +43,7 @@ export default function AdminApp() {
           <Route path="menu" element={page(<AdminMenu />)} />
           <Route path="tables" element={page(<AdminTables />)} />
           <Route path="chatbot" element={page(<AdminChatbot />)} />
-          <Route path="staff" element={page(<AdminStaff />)} />
+          <Route path="staff" element={<Navigate to="/admin/settings" replace />} />
           <Route path="settings" element={page(<AdminSettings />)} />
         </Route>
       </Routes>
