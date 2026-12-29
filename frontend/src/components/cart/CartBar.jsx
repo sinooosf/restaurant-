@@ -282,7 +282,7 @@ function SwipeRow({ children, onRemove }) {
         onDragStart={() => setDragging(true)}
         onDragEnd={handleDragEnd}
         data-testid="swipe-row"
-        className="relative flex touch-pan-y items-center gap-3 rounded-2xl border border-edge bg-surface p-2"
+        className="relative flex touch-pan-y items-center gap-3 rounded-2xl border border-edge bg-surface p-2 shadow-soft"
       >
         {children}
       </motion.div>

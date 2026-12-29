@@ -7,7 +7,7 @@ import { DELIVERY_TABLE_ID, HOME_TABLE_ID } from '../../data/tables'
 import { MAX_ADDRESS } from '../../utils/deliveryDetails'
 
 const FIELD =
-  'mt-1.5 w-full rounded-2xl border bg-surface px-4 py-3 text-base text-heading placeholder:text-faint focus:outline-none'
+  'mt-1.5 w-full rounded-2xl border bg-surface px-4 py-3 text-base text-heading placeholder:text-faint shadow-soft focus:outline-none'
 const fieldBorder = (bad) => (bad ? 'border-danger' : 'border-edge focus:border-brand')
 
 // The last step before the order goes to the kitchen: check it, add the
@@ -86,7 +86,7 @@ function Sheet({
           </p>
 
           {/* Current order summary */}
-          <div className="mt-4 rounded-2xl bg-subtle p-4">
+          <div className="mt-4 rounded-2xl bg-subtle p-4 shadow-soft">
             <div className="max-h-32 space-y-1.5 overflow-y-auto">
               {lines.map((line) => (
                 <div key={line.item.id} className="flex justify-between gap-3 text-sm text-charcoal">
@@ -174,7 +174,7 @@ function Sheet({
               type="button"
               onClick={onClose}
               disabled={placing}
-              className="flex-1 rounded-2xl border border-edge py-3 text-sm font-semibold text-charcoal transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-2xl border border-edge bg-surface py-3 text-sm font-semibold text-charcoal shadow-soft transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t('confirm.no')}
             </button>

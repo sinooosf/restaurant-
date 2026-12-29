@@ -96,7 +96,7 @@ export default function MenuItemCard({ item, onOpen }) {
             {t('item.add')}
           </button>
         ) : (
-          <div className="mt-auto flex h-10 items-center justify-between rounded-xl bg-brand-soft px-1">
+          <div className="mt-auto flex h-10 items-center justify-between rounded-xl bg-brand-soft px-1 shadow-soft">
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}

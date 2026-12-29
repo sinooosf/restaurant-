@@ -84,7 +84,7 @@ function Sheet({ item, onClose }) {
         <div className="flex items-center gap-3 border-t border-edge px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3">
           {item.available && room > 0 ? (
             <>
-              <div className="flex h-12 items-center gap-1 rounded-2xl bg-subtle px-1">
+              <div className="flex h-12 items-center gap-1 rounded-2xl bg-subtle px-1 shadow-soft">
                 <button
                   type="button"
                   onClick={() => setAmount(Math.max(chosen - 1, 1))}

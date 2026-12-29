@@ -193,7 +193,7 @@ function TrackingSheet({
         {/* ORDER ITEMS */}
         {/* ------------------------------------------------------------- */}
 
-        <div className={`mt-6 rounded-2xl bg-subtle p-4 ${isCancelled ? 'opacity-60' : ''}`}>
+        <div className={`mt-6 rounded-2xl bg-subtle p-4 shadow-soft ${isCancelled ? 'opacity-60' : ''}`}>
           <div className="max-h-40 space-y-1.5 overflow-y-auto">
             {order.items.map((line, index) => (
               <div key={`${line.id}-${index}`} className="flex justify-between gap-3 text-sm text-charcoal">
@@ -212,7 +212,7 @@ function TrackingSheet({
         </div>
 
         {order.address && (
-          <p className="mt-3 rounded-2xl border border-edge px-4 py-2.5 text-sm leading-relaxed text-muted">
+          <p className="mt-3 rounded-2xl border border-edge px-4 py-2.5 shadow-soft text-sm leading-relaxed text-muted">
             <span className="font-semibold text-charcoal">{t('delivery.to')}: </span>
             <bdi className="whitespace-pre-line">{order.address}</bdi>
             {order.phone && <bdi dir="ltr" className="block">{order.phone}</bdi>}
@@ -220,7 +220,7 @@ function TrackingSheet({
         )}
 
         {order.note && (
-          <p className="mt-3 rounded-2xl border border-edge px-4 py-2.5 text-sm leading-relaxed text-muted">
+          <p className="mt-3 rounded-2xl border border-edge px-4 py-2.5 shadow-soft text-sm leading-relaxed text-muted">
             <span className="font-semibold text-charcoal">{t('note.yours')}: </span>
             <bdi className="whitespace-pre-line">{order.note}</bdi>
           </p>
@@ -252,7 +252,7 @@ function TrackingSheet({
                 disabled={!canModifyOrder}
                 className={`flex-1 rounded-2xl border py-3 text-sm font-semibold transition ${
                   canModifyOrder
-                    ? 'border-danger/40 text-danger hover:bg-danger/5'
+                    ? 'border-danger/40 text-danger shadow-soft hover:bg-danger/5'
                     : 'cursor-not-allowed border-edge text-faint/70'
                 }`}
               >

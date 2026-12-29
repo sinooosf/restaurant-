@@ -16,7 +16,7 @@ export default function Header({ tableId, onOpenCart, onOpenChatbot, onOpenHisto
   const Where = tableId === DELIVERY_TABLE_ID ? Bike : tableId === HOME_TABLE_ID ? ShoppingBag : UtensilsCrossed
 
   return (
-    <header className="sticky top-0 z-[60] bg-page/95 backdrop-blur">
+    <header className="sticky top-0 z-[60] bg-page/95 shadow-[0_8px_16px_-14px_rgba(15,23,42,0.35)] backdrop-blur">
       <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)] tiny:pt-2">
         {/* Logo, name, and where this order goes */}
         <div className="flex min-w-0 flex-1 items-center gap-2">
