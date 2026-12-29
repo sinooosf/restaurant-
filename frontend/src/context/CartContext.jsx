@@ -76,10 +76,10 @@ export function CartProvider({ children }) {
     }
   }, [quantities, storageKey, hydratedKey])
 
-  const addItem = useCallback((itemId) => {
+  const addItem = useCallback((itemId, count = 1) => {
     setQuantities((prev) => ({
       ...prev,
-      [itemId]: Math.min((prev[itemId] || 0) + 1, MAX_PER_ITEM),
+      [itemId]: Math.min((prev[itemId] || 0) + count, MAX_PER_ITEM),
     }))
   }, [])
 

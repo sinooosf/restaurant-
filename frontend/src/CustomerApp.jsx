@@ -12,9 +12,9 @@ import { LanguageProvider, useLanguage } from './i18n/LanguageContext'
 import TablePage from './pages/TablePage'
 import TableNotFound from './pages/TableNotFound'
 
-// The customer-facing ordering flow — QR code lands here. Kept inside the
-// constrained "phone shell" (see the outer div below) so it looks right
-// both on an actual phone and when shown on a laptop during a demo.
+// The customer-facing ordering flow — the QR code and the online links land
+// here. It fills the screen: two dishes per row on a phone, up to four on a
+// computer.
 export default function CustomerApp() {
   return (
     <LanguageProvider scope="customer">
@@ -37,12 +37,12 @@ function CustomerShell() {
     Promise.all([loadMenuData(), loadTables(), loadChatbotFaqs()]).finally(() => {
       setDataLoaded(true)
       // Pictures download in the background: the menu never waits for them.
-      preloadImages(['/bot.png', ...CATEGORIES.map((category) => category.image), ...MENU_ITEMS.map((item) => item.image)])
+      preloadImages(['/images/hero.webp', '/bot.png', ...CATEGORIES.map((category) => category.image), ...MENU_ITEMS.map((item) => item.image)])
     })
   }, [])
 
   return (
-    <div className="relative mx-auto h-dvh w-full max-w-md overflow-hidden bg-ink sm:my-4 sm:h-[calc(100dvh-2rem)] sm:rounded-[2.5rem] sm:shadow-2xl sm:shadow-black/60 sm:ring-1 sm:ring-line">
+    <div className="relative h-dvh w-full overflow-hidden bg-page text-heading">
       {!languageChosen ? (
         <LanguageChooser
           onContinue={(code) => {
@@ -52,7 +52,7 @@ function CustomerShell() {
         />
       ) : !dataLoaded ? (
         <div role="status" className="flex h-full items-center justify-center">
-          <span className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-maroon-bright" />
+          <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-edge border-t-brand" />
         </div>
       ) : (
         <CartProvider>

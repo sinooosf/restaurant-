@@ -1,96 +1,58 @@
-import { History, Search, ShoppingCart } from 'lucide-react'
-// Files in /public are served from the site root — referenced by URL, never imported.
-const Bot = '/bot.png'
+import { Bike, History, MessageCircle, ShoppingBag, ShoppingCart, UtensilsCrossed } from 'lucide-react'
+import { DELIVERY_TABLE_ID, HOME_TABLE_ID } from '../../data/tables'
 import { useSettings } from '../../data/settings'
 import { useCart } from '../../context/CartContext'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { BrandName, brandLogo } from '../brand/brand'
 
-export default function Header({
-  searchTerm,
-  onSearchChange,
-  onOpenSearch,
-  onOpenCart,
-  onOpenChatbot,
-  onOpenHistory,
-  searchDisabled = false,
-}) {
+// Round white button used for the three icons on the right.
+const ICON_BUTTON =
+  'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-charcoal shadow-card transition active:scale-95 hover:text-brand'
+
+export default function Header({ tableId, onOpenCart, onOpenChatbot, onOpenHistory }) {
   const { totalCount } = useCart()
-  const { t } = useLanguage()
+  const { t, tableLabel } = useLanguage()
   const site = useSettings()
+  const Where = tableId === DELIVERY_TABLE_ID ? Bike : tableId === HOME_TABLE_ID ? ShoppingBag : UtensilsCrossed
 
   return (
-    <header className="sticky top-0 z-[60] bg-ink/95 px-4 pb-3 pt-4 tiny:pb-1.5 tiny:pt-2 backdrop-blur">
-      <div className="relative flex items-center gap-1.5 rounded-full bg-mist-800/50 px-4 py-2.5 ps-20 backdrop-blur min-[400px]:gap-2.5">
-
-        {/* Logo */}
-        <div className="absolute start-0 top-10 z-10 -translate-y-1/2">
-          <img
-            src={site.logo}
-            alt={t('header.logo')}
-            className="h-20 w-auto max-w-20 object-contain"
-          />
+    <header className="sticky top-0 z-[60] bg-page/95 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)] tiny:pt-2">
+        {/* Logo, name, and where this order goes */}
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <img src={brandLogo(site.logo)} alt={t('header.logo')} className="h-11 w-11 shrink-0 object-contain" />
+          <div className="min-w-0">
+            <p className="truncate text-xl font-bold leading-tight tracking-tight text-charcoal">
+              <BrandName name={site.name} />
+            </p>
+            <p className="flex items-center gap-1 text-xs font-semibold text-teal">
+              <Where size={12} className="shrink-0" />
+              <span className="truncate">{tableLabel(tableId)}</span>
+            </p>
+          </div>
         </div>
 
-        {/* Search */}
-        <div
-          className={`flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-panel px-3 py-2.5 transition-opacity min-[400px]:px-4 ${
-            searchDisabled ? 'opacity-50' : ''
-          }`}
-        >
-  <Search size={16} className="shrink-0 text-cream/50" />
-
-  <input
-    type="text"
-    value={searchTerm}
-    onFocus={searchDisabled ? undefined : onOpenSearch}
-    onClick={searchDisabled ? undefined : onOpenSearch}
-    onChange={(event) => onSearchChange(event.target.value)}
-    disabled={searchDisabled}
-    placeholder={searchDisabled ? t('header.searchOff') : t('header.search')}
-    className="w-full bg-transparent text-sm text-cream placeholder:text-cream/40 focus:outline-none"
-  />
-        </div>
-
-        {/* Cart */}
         <button
           type="button"
           onClick={onOpenCart}
           data-cart-toggle
           aria-label={t('header.openOrder')}
-          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-panel text-cream transition hover:bg-panel-light min-[400px]:h-11 min-[400px]:w-11"
+          className={ICON_BUTTON}
         >
-          <ShoppingCart size={19} />
-
+          <ShoppingCart size={20} />
           {totalCount > 0 && (
-            <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-maroon-bright px-1 text-[11px] font-semibold text-cream">
+            <span className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-white ring-2 ring-page">
               {totalCount}
             </span>
           )}
         </button>
 
-        {/* Order history (between the cart and the chatbot) */}
-        <button
-          type="button"
-          onClick={onOpenHistory}
-          aria-label={t('header.openHistory')}
-          title={t('header.openHistory')}
-          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-panel text-cream transition hover:bg-panel-light min-[400px]:h-11 min-[400px]:w-11"
-        >
-          <History size={19} />
+        <button type="button" onClick={onOpenHistory} aria-label={t('header.openHistory')} title={t('header.openHistory')} className={ICON_BUTTON}>
+          <History size={20} />
         </button>
 
-        {/* Chatbot */}
-        <button
-          type="button"
-          onClick={onOpenChatbot}
-          aria-label={t('header.openChat')}
-          className="shrink-0 transition hover:opacity-90"
-        >
-          <img
-            src={Bot}
-            alt={t('header.chatbot')}
-            className="h-10 w-10 rounded-full border border-line bg-panel object-cover min-[400px]:h-11 min-[400px]:w-11"
-          />
+        <button type="button" onClick={onOpenChatbot} aria-label={t('header.openChat')} title={t('header.openChat')} className={ICON_BUTTON}>
+          <MessageCircle size={20} />
         </button>
       </div>
     </header>

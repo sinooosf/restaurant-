@@ -60,14 +60,14 @@ describe('a table staff closed on the dashboard', () => {
     server.unavailable = 'cleaning'
     renderTable('1')
     expect(await screen.findByText(/this table is being cleaned/i)).toBeInTheDocument()
-    expect(screen.queryByText('MENU')).toBeNull()
+    expect(screen.queryByText('Our Menu')).toBeNull()
   })
 
   it('shows "out of service" instead of the menu', async () => {
     server.unavailable = 'out_of_service'
     renderTable('1')
     expect(await screen.findByText(/this table is out of service/i)).toBeInTheDocument()
-    expect(screen.queryByText('MENU')).toBeNull()
+    expect(screen.queryByText('Our Menu')).toBeNull()
   })
 
   it('opens the menu by itself once staff reopen the table', async () => {
@@ -79,13 +79,13 @@ describe('a table staff closed on the dashboard', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(6000)
     })
-    expect(await screen.findByText('MENU')).toBeInTheDocument()
+    expect(await screen.findByText('Our Menu')).toBeInTheDocument()
     expect(screen.queryByText(/being cleaned/i)).toBeNull()
   })
 
   it('closes the menu when staff close the table while a guest is browsing', async () => {
     renderTable('1')
-    expect(await screen.findByText('MENU')).toBeInTheDocument()
+    expect(await screen.findByText('Our Menu')).toBeInTheDocument()
 
     server.unavailable = 'out_of_service'
     await act(async () => {

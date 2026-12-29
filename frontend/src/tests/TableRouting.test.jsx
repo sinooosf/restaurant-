@@ -60,7 +60,7 @@ const renderAtTable = (tableId) => renderAtPath(`/table/${tableId}`)
 describe('Table routing', () => {
   it('shows the menu for a valid table id', () => {
     renderAtTable('3')
-    expect(screen.getByText('MENU')).toBeInTheDocument()
+    expect(screen.getByText('Our Menu')).toBeInTheDocument()
   })
 
   it('shows a friendly message for a table the server does not know', async () => {
@@ -71,7 +71,7 @@ describe('Table routing', () => {
   it('opens a table that was added from the dashboard after the app loaded', async () => {
     // "6" is not in the built-in list, but the server knows it.
     renderAtTable('6')
-    expect(await screen.findByText('MENU')).toBeInTheDocument()
+    expect(await screen.findByText('Our Menu')).toBeInTheDocument()
   })
 
   it('opens the ToHomeOrder link and labels the order "To Home"', async () => {
@@ -79,11 +79,11 @@ describe('Table routing', () => {
     renderAtPath('/ToHomeOrder')
 
     await user.click(await screen.findByRole('button', { name: /^add margherita$/i }))
-    await user.click(screen.getByRole('button', { name: /place the order/i }))
+    await user.click(screen.getByRole('button', { name: /^place order$/i }))
     await user.click(screen.getByRole('button', { name: /yes, place order/i }))
 
     await waitFor(() => {
-      expect(screen.getByText(/to home/i)).toBeInTheDocument()
+      expect(screen.getByText(/to home · order in progress/i)).toBeInTheDocument()
     })
   })
 
@@ -92,12 +92,12 @@ describe('Table routing', () => {
     renderAtTable('4')
 
     await user.click(screen.getByRole('button', { name: /^add margherita$/i }))
-    await user.click(screen.getByRole('button', { name: /place the order/i }))
+    await user.click(screen.getByRole('button', { name: /^place order$/i }))
     // Placing an order now asks for confirmation first.
     await user.click(screen.getByRole('button', { name: /yes, place order/i }))
 
     await waitFor(() => {
-      expect(screen.getByText(/table 4/i)).toBeInTheDocument()
+      expect(screen.getByText(/table 4 · order in progress/i)).toBeInTheDocument()
     })
   })
 })

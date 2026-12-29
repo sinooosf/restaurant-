@@ -26,24 +26,35 @@ await scenario('every language loads the menu; Arabic is right-to-left', async (
   }
 })
 
-await scenario('phones of every size: no sideways overflow, a whole card fits, order works', async (p) => {
-  const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1280, 800]]
+await scenario('phones of every size: no sideways overflow, a whole card fits, nothing stays hidden behind the floating buttons', async (p) => {
+  const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1280, 800], [1366, 657]]
   for (const [w, h] of sizes) {
     const { ctx, page } = await newPhone({ viewport: { width: w, height: h } })
     watch(page, p)
     await enterCustomer(page, '/table/2')
+    await addButtons(page).first().click() // so the cart bar has its button
+    await page.waitForTimeout(700)
     const over = await horizontalOverflow(page)
     expect(p, over <= 0, `${w}x${h}: page overflows sideways by ${over}px`)
-    // is one full card visible above the cart bar?
-    const fit = await page.evaluate(() => {
-      const scroller = [...document.querySelectorAll('div')].find((e) => getComputedStyle(e).overflowY === 'auto' && e.scrollHeight > e.clientHeight)
-      const card = document.querySelector('.menu-rise')
-      const bar = [...document.querySelectorAll('div')].find((e) => e.className.includes('rounded-t-3xl') && e.className.includes('bottom-0'))
-      if (!scroller || !card || !bar) return { missing: true }
-      const c = card.getBoundingClientRect()
-      return { cardBottom: c.bottom, barTop: bar.getBoundingClientRect().top, cardH: c.height }
+    const fit = await page.evaluate(async () => {
+      const rect = (q) => document.querySelector(q)?.getBoundingClientRect()
+      const scroller = document.querySelector('[data-testid=menu-scroller]')
+      const cards = [...document.querySelectorAll('[data-testid=menu-card]')]
+      if (!scroller || !cards.length) return { missing: true }
+      const cardH = cards[0].getBoundingClientRect().height
+      const headerH = rect('header').height
+      const barTop = rect('[data-testid=cart-bar]').top
+      scroller.scrollTop = scroller.scrollHeight
+      await new Promise((r) => setTimeout(r, 400))
+      const waiter = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Call waiter'))
+      const floorTop = Math.min(barTop, waiter ? waiter.getBoundingClientRect().top : barTop)
+      return { cardH, room: barTop - headerH, lastBottom: cards.at(-1).getBoundingClientRect().bottom, floorTop }
     })
-    if (!fit.missing) expect(p, fit.cardBottom <= fit.barTop + 1, `${w}x${h}: first card (${Math.round(fit.cardH)}px) is cut off by the cart bar`)
+    if (fit.missing) p.push(`${w}x${h}: menu or cards not found`)
+    else {
+      expect(p, fit.cardH <= fit.room, `${w}x${h}: a card (${Math.round(fit.cardH)}px) is taller than the space above the cart bar (${Math.round(fit.room)}px)`)
+      expect(p, fit.lastBottom <= fit.floorTop + 1, `${w}x${h}: the last card stays ${Math.round(fit.lastBottom - fit.floorTop)}px behind the floating buttons`)
+    }
     await ctx.close()
   }
 })
@@ -82,7 +93,7 @@ await scenario('cart: 300 rapid taps are capped at 99 and the order still works'
   for (let i = 0; i < 150; i += 1) await plus.click({ delay: 0, timeout: 2000 }).catch(() => {})
   const qty = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('mtc-cart-table-3')); return k ? Math.max(...Object.values(JSON.parse(localStorage.getItem(k)).quantities)) : 0 })
   expect(p, qty <= 99, `quantity went over the server limit: ${qty}`)
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.waitForTimeout(2500)
   const order = await findOrderOnTable('3')
@@ -95,7 +106,7 @@ await scenario('order lifecycle: tracking follows the kitchen, add more, reload 
   watch(page, p)
   await enterCustomer(page, '/table/4')
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.getByText('Your food is on the way').waitFor({ timeout: 8000 }).catch(() => p.push('tracking sheet did not open'))
   const order = await findOrderOnTable('4')
@@ -136,7 +147,7 @@ await scenario('customer cancel + staff cancel both end cleanly', async (p) => {
   watch(page, p)
   await enterCustomer(page, '/table/5')
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.getByText('Your food is on the way').waitFor({ timeout: 8000 })
   await page.getByRole('button', { name: /cancel order/i }).click({ timeout: 4000 }).catch(() => p.push('no cancel button'))
@@ -144,7 +155,7 @@ await scenario('customer cancel + staff cancel both end cleanly', async (p) => {
   expect(p, (await findOrderOnTable('5')) === null, 'order still active after cancel')
   // staff cancels a new one
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.getByText('Your food is on the way').waitFor({ timeout: 8000 })
   const o = await findOrderOnTable('5')
@@ -158,7 +169,7 @@ await scenario('To Home link: own order stays on this phone only', async (p) => 
   watch(a.page, p); watch(b.page, p)
   await enterCustomer(a.page, '/ToHomeOrder')
   await addButtons(a.page).first().click()
-  await a.page.getByRole('button', { name: /place the order/i }).click()
+  await a.page.getByRole('button', { name: 'Place order', exact: true }).click()
   await a.page.getByRole('button', { name: /yes, place order/i }).click()
   await a.page.getByText('Your food is on the way').waitFor({ timeout: 8000 })
   await enterCustomer(b.page, '/ToHomeOrder')
@@ -176,7 +187,7 @@ await scenario('To Home link: order survives leaving the site, follows the kitch
   }
   await enterCustomer(page, '/ToHomeOrder')
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.getByText('Your food is on the way').waitFor({ timeout: 8000 }).catch(() => p.push('To Home: tracking sheet did not open'))
   const id = Number(await page.evaluate(() => localStorage.getItem('mtc-order-home')))
@@ -215,7 +226,7 @@ await scenario('server errors: failing / slow / offline API never crashes the me
   await enterCustomer(page, '/table/1')
   expect(p, (await addButtons(page).count()) > 0, 'offline: built-in menu did not show')
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.waitForTimeout(1500)
   expect(p, (await page.locator('body').innerText()).length > 50, 'offline: page went blank after failed order')
@@ -226,7 +237,7 @@ await scenario('server errors: failing / slow / offline API never crashes the me
   await ctx.route('**/api/**', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"boom"}' }))
   await enterCustomer(page, '/table/2')
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.waitForTimeout(1500)
   expect(p, (await page.locator('body').innerText()).length > 50, '500s: page went blank')
@@ -243,7 +254,7 @@ await scenario('server errors: failing / slow / offline API never crashes the me
   watch(page, p, { allow })
   await ctx.route('**/api/**', async (r) => { await sleep(4000); r.continue() })
   await enterCustomer(page, '/table/1')
-  expect(p, (await addButtons(page).count()) > 0, 'slow server: menu did not show')
+  await addButtons(page).first().waitFor({ timeout: 20000 }).catch(() => p.push('slow server: menu did not show'))
   await ctx.close()
 })
 
@@ -252,7 +263,7 @@ await scenario('connection lost while tracking, then restored', async (p) => {
   watch(page, p, { allow: ['Failed to', 'net::ERR'] })
   await enterCustomer(page, '/table/1')
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.getByText('Your food is on the way').waitFor({ timeout: 8000 })
   await ctx.setOffline(true)
@@ -297,7 +308,7 @@ await scenario('table removed / order merged while the customer is looking', asy
   watch(page, p, { allow: ['Failed to', '404'] })
   await enterCustomer(page, '/table/71')
   await addButtons(page).first().click()
-  await page.getByRole('button', { name: /place the order/i }).click()
+  await page.getByRole('button', { name: 'Place order', exact: true }).click()
   await page.getByRole('button', { name: /yes, place order/i }).click()
   await page.getByText('Your food is on the way').waitFor({ timeout: 8000 })
   const mine = await findOrderOnTable('71')
@@ -310,6 +321,10 @@ await scenario('table removed / order merged while the customer is looking', asy
 })
 
 await scenario('12 phones ordering at the same moment', async (p) => {
+  // start with free tables: a table that still has an open order shows its tracking screen
+  for (const o of (await api('/admin/orders?range=all', { admin: true })).body.orders) {
+    if (!['completed', 'cancelled'].includes(o.status)) await api(`/admin/orders/${o.id}/status`, { method: 'PATCH', admin: true, body: { status: 'completed' } })
+  }
   const before = (await api('/admin/orders?range=all', { admin: true })).body.orders.length
   const tables = ['1', '2', '3', '4', '5', 'home', 'home', 'home', 'home', 'home', 'home', 'home'] // a table is shared by everyone sitting at it, so only the To Home link gives separate orders
   await Promise.all(tables.map(async (t, i) => {
@@ -318,9 +333,9 @@ await scenario('12 phones ordering at the same moment', async (p) => {
     try {
       await enterCustomer(page, t === 'home' ? '/ToHomeOrder' : `/table/${t}`, ['en', 'fr', 'ar'][i % 3])
       await addButtons(page).nth(i % 3).click()
-      const place = page.locator('button').filter({ hasText: /PLACE THE ORDER|PASSER|تأكيد|إرسال|اطلب/i }).first()
+      const place = page.locator('button').filter({ hasText: /^\s*(Place order|Commander|إرسال الطلب)\s*$/ }).first()
       await place.click({ timeout: 20000 })
-      await page.locator('[role=dialog] button, button').filter({ hasText: /YES, PLACE ORDER|OUI|نعم/i }).first().click({ timeout: 20000 })
+      await page.locator('[role=dialog] button, button').filter({ hasText: /Yes, place order|Oui, commander|نعم/i }).first().click({ timeout: 20000 })
       // wait (up to 25 s, the machine is busy with 12 browsers) for the server to confirm
       await page.waitForFunction((k) => localStorage.getItem(k), `mtc-order-${t}`, { timeout: 25000 }).catch(() => {})
       const saved = await page.evaluate((k) => localStorage.getItem(k), `mtc-order-${t}`)

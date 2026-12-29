@@ -5,9 +5,9 @@ import { useLanguage } from '../i18n/LanguageContext'
 export default function TableNotFound() {
   const { t } = useLanguage()
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 bg-ink px-6 text-center text-cream">
-      <p className="font-display text-2xl">{t('table.notFound')}</p>
-      <p className="max-w-xs text-sm text-cream/60">
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-page px-6 text-center">
+      <p className="text-2xl font-extrabold text-charcoal">{t('table.notFound')}</p>
+      <p className="max-w-xs text-sm text-muted">
         {t('table.notFoundText')}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
@@ -15,7 +15,7 @@ export default function TableNotFound() {
           <Link
             key={id}
             to={`/table/${id}`}
-            className="rounded-full bg-maroon px-4 py-2 text-sm font-semibold text-cream"
+            className="rounded-2xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-brand"
           >
             {t('common.table', { id })}
           </Link>

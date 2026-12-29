@@ -1,6 +1,7 @@
 // Name, logo and contact details from the dashboard's Settings page.
 import { useSyncExternalStore } from 'react'
 import { fetchSettings } from '../services/api'
+import { brandLogo } from '../components/brand/brand'
 
 const DEFAULTS = {
   name: 'RedCat',
@@ -21,7 +22,7 @@ export function setSettings(next) {
   current = { ...DEFAULTS, ...next }
   if (typeof document !== 'undefined') {
     document.title = current.name
-    document.querySelector('link[rel="icon"]')?.setAttribute('href', current.logo)
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', brandLogo(current.logo))
   }
   listeners.forEach((listener) => listener())
 }

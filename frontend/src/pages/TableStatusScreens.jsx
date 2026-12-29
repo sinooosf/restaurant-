@@ -6,10 +6,10 @@ import { useLanguage } from '../i18n/LanguageContext'
 export function TableChecking() {
   const { t } = useLanguage()
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 bg-ink px-6 text-center text-cream">
-      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-cream/15 border-t-maroon-bright" />
-      <p className="font-display text-xl">{t('table.opening')}</p>
-      <p className="max-w-xs text-sm text-cream/50">
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-page px-6 text-center">
+      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-edge border-t-brand" />
+      <p className="text-xl font-extrabold text-charcoal">{t('table.opening')}</p>
+      <p className="max-w-xs text-sm text-muted">
         {t('table.openingText')}
       </p>
     </div>
@@ -21,16 +21,18 @@ export function TableChecking() {
 export function TableOffline({ onRetry }) {
   const { t } = useLanguage()
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 bg-ink px-6 text-center text-cream">
-      <WifiOff size={34} className="text-maroon-bright" />
-      <p className="font-display text-xl">{t('table.offline')}</p>
-      <p className="max-w-xs text-sm text-cream/55">
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-page px-6 text-center">
+      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-soft text-brand">
+        <WifiOff size={34} />
+      </span>
+      <p className="text-xl font-extrabold text-charcoal">{t('table.offline')}</p>
+      <p className="max-w-xs text-sm text-muted">
         {t('table.offlineText')}
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="flex items-center gap-2 rounded-full bg-maroon px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-maroon-bright"
+        className="flex items-center gap-2 rounded-2xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-brand transition hover:bg-brand-dark"
       >
         <RefreshCw size={15} /> {t('table.retry')}
       </button>
@@ -47,23 +49,23 @@ export function TableClosed({ reason, tableLabel, onRetry }) {
   const Icon = cleaning ? Sparkles : Ban
 
   return (
-    <div role="status" className="flex h-full flex-col items-center justify-center gap-4 bg-ink px-6 text-center text-cream">
+    <div role="status" className="flex h-full flex-col items-center justify-center gap-4 bg-page px-6 text-center">
       <span
-        className={`flex h-20 w-20 items-center justify-center rounded-full border-2 ${
-          cleaning ? 'border-amber-400/60 bg-amber-400/10 text-amber-300' : 'border-red-500/60 bg-red-500/10 text-red-300'
+        className={`flex h-20 w-20 items-center justify-center rounded-full ${
+          cleaning ? 'bg-warning/15 text-warning' : 'bg-danger/10 text-danger'
         }`}
       >
         <Icon size={34} />
       </span>
-      <p className="text-xs uppercase tracking-wide text-cream/50">{tableLabel}</p>
-      <p className="font-display text-2xl">{cleaning ? t('table.cleaning') : t('table.outOfService')}</p>
-      <p className="max-w-xs text-sm leading-relaxed text-cream/60">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{tableLabel}</p>
+      <p className="text-2xl font-extrabold text-charcoal">{cleaning ? t('table.cleaning') : t('table.outOfService')}</p>
+      <p className="max-w-xs text-sm leading-relaxed text-muted">
         {cleaning ? t('table.cleaningText') : t('table.outOfServiceText')}
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-1 flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-cream/80 transition hover:bg-panel-light"
+        className="mt-1 flex items-center gap-2 rounded-2xl border border-edge bg-surface px-6 py-3 text-sm font-semibold text-charcoal shadow-card transition hover:border-brand"
       >
         <RefreshCw size={15} /> {t('table.checkAgain')}
       </button>

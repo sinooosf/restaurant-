@@ -8,7 +8,7 @@ const AdminApp = lazy(() => import('./AdminApp'))
 
 export default function App() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#09090b]" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#f8fafc]" />}>
     <Routes>
       <Route path="/admin/*" element={<AdminApp />} />
       <Route path="*" element={<CustomerApp />} />

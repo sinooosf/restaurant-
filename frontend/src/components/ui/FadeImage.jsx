@@ -37,7 +37,7 @@ export default function FadeImage({
     <div className={`${positioned ? '' : 'relative'} overflow-hidden ${className}`}>
       {/* Placeholder */}
       <div
-        className={`absolute inset-0 bg-white/[0.06] transition-opacity duration-500 ${
+        className={`absolute inset-0 bg-black/[0.04] transition-opacity duration-500 ${
           loaded ? 'opacity-0' : 'animate-pulse opacity-100'
         }`}
       />

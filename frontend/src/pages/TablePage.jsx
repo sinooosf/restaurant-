@@ -1,22 +1,25 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CATEGORIES,
   MENU_ITEMS,
   getItemsForCategory,
 } from '../data/menu'
 import { useTableId } from '../hooks/useTableId'
-import { DELIVERY_TABLE_ID, HOME_TABLE_ID, tableLabel } from '../data/tables'
-import { MAX_ADDRESS, deliveryProblem } from '../utils/deliveryDetails'
+import { DELIVERY_TABLE_ID, tableLabel } from '../data/tables'
+import { deliveryProblem } from '../utils/deliveryDetails'
 import { useCart } from '../context/CartContext'
 import { useOrder } from '../context/OrderContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { itemMatchesSearch } from '../i18n/menuText'
+import { useWaiter } from '../context/WaiterContext'
 import Header from '../components/layout/Header'
+import Hero from '../components/menu/Hero'
+import SearchBar from '../components/menu/SearchBar'
 import CategoryList from '../components/menu/CategoryList'
 import MenuSection from '../components/menu/MenuSection'
-import SearchResultsOverlay from '../components/menu/SearchResultsOverlay'
+import ProductSheet from '../components/menu/ProductSheet'
 import CartBar from '../components/cart/CartBar'
+import CheckoutSheet from '../components/order/CheckoutSheet'
 import OrderTracking from '../components/order/OrderTracking'
 import OrderStatusChip from '../components/order/OrderStatusChip'
 import CallWaiterButton from '../components/waiter/CallWaiterButton'
@@ -39,10 +42,12 @@ function friendlyOrderError(message, t) {
   return t('err.generic')
 }
 
+// Picked with "See all": every dish, category after category.
+const ALL = 'all'
+
 export default function TablePage() {
   const { tableId, status: tableStatus, retry: retryTable, closed: tableClosed } = useTableId()
-  const { t, formatMoney, itemName } = useLanguage()
-  const isHome = tableId === HOME_TABLE_ID
+  const { t } = useLanguage()
   const isDelivery = tableId === DELIVERY_TABLE_ID
 
   const [activeCategoryId, setActiveCategoryId] = useState(
@@ -50,7 +55,12 @@ export default function TablePage() {
   )
 
   const [searchTerm, setSearchTerm] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
+  // The dish whose details are open (tap on its picture).
+  const [openItem, setOpenItem] = useState(null)
+  const closeItem = useCallback(() => setOpenItem(null), [])
+  const scrollerRef = useRef(null)
+  const searchRef = useRef(null)
+  const browseRef = useRef(null)
   const [chatbotOpen, setChatbotOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
 
@@ -73,9 +83,9 @@ export default function TablePage() {
   // 'phone' | 'address' | null — which delivery field needs fixing.
   const [detailsProblem, setDetailsProblem] = useState(null)
 
-  // Height of the cart bar at the bottom — the menu keeps that much room
-  // below its last row (see MenuSection).
-  const [cartBarHeight, setCartBarHeight] = useState(150)
+  // Height of the closed cart bar at the bottom — the menu keeps that much
+  // room below its last row.
+  const [cartBarHeight, setCartBarHeight] = useState(84)
   const handleCartBarHeight = useCallback((height) => setCartBarHeight(height), [])
 
   // Shown inside the confirmation if the server refuses (e.g. the kitchen
@@ -84,52 +94,54 @@ export default function TablePage() {
 
   const cart = useCart()
   const order = useOrder()
+  const { available: hasWaiter } = useWaiter()
 
   // True once the customer already has an order running: new dishes are
   // ADDED to that order instead of creating a second one.
   const addingToOrder = Boolean(order.order)
 
-  // While the customer is looking at their order status, search is off
-  // (the chatbot stays available).
+  // Coming to the order status screen leaves the search behind.
   const searchLocked = Boolean(order.order) && order.trackingVisible
 
   useEffect(() => {
     if (searchLocked) {
-      setSearchOpen(false)
       setSearchTerm('')
+      setOpenItem(null)
     }
   }, [searchLocked])
 
   // -------------------------------------------------------------------------
-  // NORMAL MENU
+  // WHICH DISHES TO SHOW
   // -------------------------------------------------------------------------
 
-  const visibleItems = useMemo(() => {
-    return [...getItemsForCategory(activeCategoryId)].sort(
-      (a, b) => Number(b.isBest) - Number(a.isBest)
-    )
-  }, [activeCategoryId])
+  const term = searchTerm.trim()
+  const showingAll = activeCategoryId === ALL
 
-  // -------------------------------------------------------------------------
-  // SEARCH RESULTS
-  // -------------------------------------------------------------------------
+  const items = useMemo(() => {
+    const bestFirst = (a, b) => Number(b.isBest) - Number(a.isBest)
 
-  const searchResults = useMemo(() => {
-    const term = searchTerm.trim()
+    // search looks through every category (English, French or Arabic names)
+    if (term) return MENU_ITEMS.filter((item) => itemMatchesSearch(item, term)).sort(bestFirst)
+    if (activeCategoryId === ALL) return CATEGORIES.flatMap((category) => getItemsForCategory(category.id))
+    return [...getItemsForCategory(activeCategoryId)].sort(bestFirst)
+  }, [activeCategoryId, term])
 
-    if (!term) {
-      return [...MENU_ITEMS].sort(
-        (a, b) => Number(b.isBest) - Number(a.isBest)
-      )
-    }
+  // Scrolls the page so that `ref` sits right under the header.
+  function scrollUpTo(ref) {
+    const scroller = scrollerRef.current
+    const node = ref.current
+    if (!scroller || !node) return
+    const header = scroller.querySelector('header')?.offsetHeight || 0
+    const top = node.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - header
+    if (scroller.scrollTop > top || ref === searchRef) scroller.scrollTo?.({ top: Math.max(top, 0), behavior: 'smooth' })
+  }
 
-    return [...MENU_ITEMS]
-      // matches the English, French or Arabic name
-      .filter((item) => itemMatchesSearch(item, term))
-      .sort(
-        (a, b) => Number(b.isBest) - Number(a.isBest)
-      )
-  }, [searchTerm])
+  function handleSearchChange(value) {
+    // first letter typed: lift the search box to the top, so the results show
+    // above the phone's keyboard
+    if (value && !searchTerm) scrollUpTo(searchRef)
+    setSearchTerm(value)
+  }
 
   if (tableStatus === 'checking') return <TableChecking />
   if (tableStatus === 'offline') return <TableOffline onRetry={retryTable} />
@@ -148,7 +160,6 @@ export default function TablePage() {
 
   function handleSelectCategory(categoryId) {
     setSearchTerm('')
-    setSearchOpen(false)
     setActiveCategoryId(categoryId)
   }
 
@@ -159,20 +170,7 @@ export default function TablePage() {
   function handleNavigateFromChat(categoryId) {
     handleSelectCategory(categoryId)
     setChatbotOpen(false)
-  }
-
-  // -------------------------------------------------------------------------
-  // SEARCH
-  // -------------------------------------------------------------------------
-
-  function handleOpenSearch() {
-    if (searchLocked) return
-    setSearchOpen(true)
-  }
-
-  function handleCloseSearch() {
-    setSearchOpen(false)
-    setSearchTerm('')
+    scrollUpTo(browseRef)
   }
 
   // -------------------------------------------------------------------------
@@ -252,72 +250,79 @@ export default function TablePage() {
   // UI
   // -------------------------------------------------------------------------
 
+  // room under the last row for the things that float over the menu
+  const chipShown = Boolean(order.order) && !order.trackingVisible
+  const bottomSpace = cartBarHeight + (hasWaiter ? 68 : 12) + (chipShown ? 46 : 0)
+
   return (
-    <div className="relative flex h-full flex-col bg-ink">
+    <div className="relative flex h-full flex-col bg-page">
 
       {/* Everything under the chat is hidden while it is open, so the
           browser stops painting (and animating) a whole menu nobody can see. */}
       <div className={`flex min-h-0 flex-1 flex-col ${chatbotOpen || historyOpen ? 'invisible' : ''}`}>
 
-      {/* HEADER */}
-      <Header
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        onOpenSearch={handleOpenSearch}
-        onOpenCart={() => setCartOpen((open) => !open)}
-        onOpenChatbot={() => setChatbotOpen(true)}
-        onOpenHistory={() => setHistoryOpen(true)}
-        searchDisabled={searchLocked}
-      />
+        {/* The page scrolls here; the header stays on top. */}
+        <div ref={scrollerRef} data-testid="menu-scroller" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <Header
+            tableId={tableId}
+            onOpenCart={() => setCartOpen((open) => !open)}
+            onOpenChatbot={() => setChatbotOpen(true)}
+            onOpenHistory={() => setHistoryOpen(true)}
+          />
 
-      {/* CATEGORIES */}
-      <div className="shrink-0 pb-2 pt-1">
-        <CategoryList
-          categories={CATEGORIES}
-          activeCategoryId={activeCategoryId}
-          onSelect={handleSelectCategory}
+          <main className="mx-auto w-full max-w-5xl px-4" style={{ paddingBottom: bottomSpace + 16 }}>
+            <Hero />
+
+            <div ref={searchRef}>
+              <SearchBar value={searchTerm} onChange={handleSearchChange} />
+            </div>
+
+            <div ref={browseRef}>
+              {!term && (
+                <CategoryList
+                  categories={CATEGORIES}
+                  activeCategoryId={activeCategoryId}
+                  onSelect={handleSelectCategory}
+                />
+              )}
+            </div>
+
+            {/* while searching the page stays tall, so it can't jump around */}
+            <div className={term ? 'min-h-[70dvh]' : ''}>
+              <MenuSection
+                title={term ? t('search.results') : t('menu.title')}
+                items={items}
+                resetKey={term ? 'search' : activeCategoryId}
+                showAllLabel={term ? null : showingAll ? t('menu.showLess') : t('menu.seeAll')}
+                onToggleAll={() => setActiveCategoryId(showingAll ? CATEGORIES[0]?.id ?? '' : ALL)}
+                onOpenItem={setOpenItem}
+              />
+            </div>
+          </main>
+        </div>
+
+        {/* CART */}
+        <CartBar
+          onPlaceOrder={handleRequestPlaceOrder}
+          placing={placing}
+          expanded={cartOpen}
+          onToggleExpanded={() => setCartOpen((open) => !open)}
+          onHeightChange={handleCartBarHeight}
+          placeLabel={addingToOrder ? t('cart.addToOrder') : t('cart.place')}
         />
-      </div>
 
-      {/* NORMAL MENU */}
-      <div className="min-h-0 flex-1">
-        <MenuSection
-          items={visibleItems}
-          resetKey={activeCategoryId}
-          bottomInset={cartBarHeight}
-        />
-      </div>
+        {/* "Order in progress" button, for when the tracking screen is hidden */}
+        <OrderStatusChip bottom={cartBarHeight + 4} />
 
-      {/* SEARCH */}
-      <SearchResultsOverlay
-        open={searchOpen}
-        items={searchResults}
-        onClose={handleCloseSearch}
-      />
+        {/* CALL WAITER — always visible, just above the cart bar. When the
+            "order in progress" button is showing it sits one step higher. */}
+        <CallWaiterButton style={{ bottom: cartBarHeight + 6 + (chipShown ? 46 : 0) }} />
 
-      {/* CART */}
-      <CartBar
-        onPlaceOrder={handleRequestPlaceOrder}
-        placing={placing}
-        expanded={cartOpen}
-        onToggleExpanded={() => setCartOpen((open) => !open)}
-        onHeightChange={handleCartBarHeight}
-        placeLabel={
-          addingToOrder ? t('cart.addToOrder') : t('cart.place')
-        }
-      />
+        {/* ORDER TRACKING */}
+        <OrderTracking />
 
-      {/* "Order in progress" button, for when the tracking screen is hidden */}
-      <OrderStatusChip />
-
-      {/* CALL WAITER — always visible, just above the cart bar. When the
-          "order in progress" button is showing it sits one step higher. */}
-      <CallWaiterButton
-        style={{ bottom: cartBarHeight + 12 + (order.order && !order.trackingVisible ? 48 : 0) }}
-      />
-
-      {/* ORDER TRACKING */}
-      <OrderTracking />
+        {/* DISH DETAILS */}
+        <ProductSheet item={openItem} onClose={closeItem} />
 
       </div>
 
@@ -333,180 +338,29 @@ export default function TablePage() {
       {/* ORDER HISTORY */}
       <OrderHistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} />
 
-      {/* ------------------------------------------------------------------ */}
-      {/* LAST ORDER CONFIRMATION */}
-      {/* ------------------------------------------------------------------ */}
-
-      <AnimatePresence>
-      {confirmOrderOpen && (
-        <motion.div
-          key="confirm-order"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="absolute inset-0 z-[100] flex items-center justify-center bg-black/55 px-5 backdrop-blur-[3px]"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !placing) {
-              setConfirmOrderOpen(false)
-            }
-          }}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.96 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="max-h-[94%] w-full max-w-sm overflow-y-auto rounded-3xl border border-line bg-panel p-5 shadow-[0_20px_60px_rgba(0,0,0,0.65)]"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <h2 className="font-display text-xl text-cream">
-              {addingToOrder
-                ? t('confirm.titleAdd')
-                : t('confirm.titleLast')}
-            </h2>
-
-            <p className="mt-2 text-sm leading-relaxed text-cream/55">
-              {addingToOrder
-                ? t('confirm.bodyAdd')
-                : isDelivery
-                  ? t('confirm.bodyDelivery')
-                  : isHome
-                    ? t('confirm.bodyHome')
-                    : t('confirm.bodyTable')}
-            </p>
-
-            {/* Current order summary */}
-            <div className="mt-4 rounded-2xl bg-panel-light p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-cream/60">
-                  {t('common.items', { count: cart.totalCount })}
-                </span>
-
-                <span className="text-sm font-semibold text-cream">
-                  {formatMoney(cart.totalPrice)}
-                </span>
-              </div>
-
-              <div className="mt-2 max-h-28 space-y-1 overflow-y-auto">
-                {cart.lines.map((line) => (
-                  <div
-                    key={line.item.id}
-                    className="flex justify-between gap-3 text-xs text-cream/45"
-                  >
-                    <span className="truncate">
-                      {line.quantity} × {itemName(line.item)}
-                    </span>
-
-                    <span className="shrink-0">
-                      {formatMoney(line.lineTotal)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Delivery link: where to bring it. The address is written like a
-                note (a text box), the phone number is a short field. */}
-            {isDelivery && !addingToOrder && (
-              <div className="mt-3 space-y-3">
-                <label className="block">
-                  <span className="text-xs font-semibold text-cream/60">{t('delivery.phoneLabel')} *</span>
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    dir="ltr"
-                    value={deliveryPhone}
-                    onChange={(event) => {
-                      setDeliveryPhone(event.target.value.slice(0, 25))
-                      if (detailsProblem === 'phone') setDetailsProblem(null)
-                    }}
-                    maxLength={25}
-                    disabled={placing}
-                    aria-invalid={detailsProblem === 'phone'}
-                    placeholder={t('delivery.phonePlaceholder')}
-                    className={`mt-1 w-full rounded-xl border bg-panel-light px-3 py-2 text-start text-sm text-cream placeholder:text-cream/30 focus:outline-none ${
-                      detailsProblem === 'phone' ? 'border-red-400' : 'border-line focus:border-maroon-bright'
-                    }`}
-                  />
-                  {detailsProblem === 'phone' && (
-                    <span role="alert" className="mt-1 block text-xs text-red-300">{t('delivery.phoneInvalid')}</span>
-                  )}
-                </label>
-
-                <label className="block">
-                  <span className="text-xs font-semibold text-cream/60">{t('delivery.addressLabel')} *</span>
-                  <textarea
-                    value={deliveryAddress}
-                    onChange={(event) => {
-                      setDeliveryAddress(event.target.value.slice(0, MAX_ADDRESS))
-                      if (detailsProblem === 'address') setDetailsProblem(null)
-                    }}
-                    maxLength={MAX_ADDRESS}
-                    rows={3}
-                    disabled={placing}
-                    aria-invalid={detailsProblem === 'address'}
-                    placeholder={t('delivery.addressPlaceholder')}
-                    className={`mt-1 w-full resize-none rounded-xl border bg-panel-light px-3 py-2 text-sm text-cream placeholder:text-cream/30 focus:outline-none ${
-                      detailsProblem === 'address' ? 'border-red-400' : 'border-line focus:border-maroon-bright'
-                    }`}
-                  />
-                  {detailsProblem === 'address' && (
-                    <span role="alert" className="mt-1 block text-xs text-red-300">{t('delivery.addressRequired')}</span>
-                  )}
-                </label>
-              </div>
-            )}
-
-            {/* Note for the kitchen */}
-            <label className="mt-3 block">
-              <span className="text-xs font-semibold text-cream/60">{t('note.label')}</span>
-              <textarea
-                value={orderNote}
-                onChange={(event) => setOrderNote(event.target.value.slice(0, 300))}
-                maxLength={300}
-                rows={2}
-                disabled={placing}
-                placeholder={t('note.placeholder')}
-                className="mt-1 w-full resize-none rounded-xl border border-line bg-panel-light px-3 py-2 text-sm text-cream placeholder:text-cream/30 focus:border-maroon-bright focus:outline-none"
-              />
-            </label>
-
-            {orderError && (
-              <p className="mt-3 text-sm leading-relaxed text-red-300">
-                {orderError}
-              </p>
-            )}
-
-            {/* Buttons */}
-            <div className="mt-5 flex gap-3">
-              <button
-                type="button"
-                onClick={handleContinueShopping}
-                disabled={placing}
-                className="flex-1 rounded-full border border-line py-3 text-sm font-semibold text-cream/75 transition hover:bg-panel-light disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {t('confirm.no')}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleConfirmPlaceOrder}
-                disabled={placing}
-                className="flex-1 rounded-full bg-maroon py-3 text-sm font-semibold text-cream transition hover:bg-maroon-bright disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {placing
-                  ? t('confirm.sending')
-                  : addingToOrder
-                    ? t('confirm.yesAdd')
-                    : t('confirm.yesPlace')}
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-      </AnimatePresence>
+      {/* LAST STEP before the order is sent */}
+      <CheckoutSheet
+        open={confirmOrderOpen}
+        tableId={tableId}
+        adding={addingToOrder}
+        placing={placing}
+        error={orderError}
+        note={orderNote}
+        onNoteChange={setOrderNote}
+        phone={deliveryPhone}
+        onPhoneChange={(value) => {
+          setDeliveryPhone(value)
+          if (detailsProblem === 'phone') setDetailsProblem(null)
+        }}
+        address={deliveryAddress}
+        onAddressChange={(value) => {
+          setDeliveryAddress(value)
+          if (detailsProblem === 'address') setDetailsProblem(null)
+        }}
+        problem={detailsProblem}
+        onClose={handleContinueShopping}
+        onConfirm={handleConfirmPlaceOrder}
+      />
 
     </div>
   )

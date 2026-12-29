@@ -22,14 +22,7 @@
 
 /* Phones with a short screen (iPhone SE and similar, 740px tall or less).
    Used as "short:" in class names. Taller phones (iPhone 16...) are untouched. */
-@custom-variant short {
-  @media (max-height: 740px) {
-    @slot;
-  }
-  @media (min-width: 640px) and (max-height: 900px) {
-    @slot;
-  }
-}
+@custom-variant short (@media (max-height: 740px) and (max-width: 639px));
 /* Very small phones (iPhone 5 / old Android, 600px tall or less) */
 @custom-variant tiny (@media (max-height: 600px));
 
@@ -47,6 +40,30 @@
   --color-line: #3a3a3d;
   /* dashboard text, borders and hover tints */
   --color-fg: #0f172a;
+
+  /* ------------------------------------------------------------------
+     CUSTOMER PAGES (the menu your guests see). Change a color here and
+     it changes everywhere on their side.
+     ------------------------------------------------------------------ */
+  --color-brand: #ff5838;       /* orange: buttons, selected things */
+  --color-brand-dark: #e8431f;  /* orange when pressed */
+  --color-brand-soft: #fff0ed;  /* very light orange */
+  --color-page: #f8fafc;        /* page background */
+  --color-surface: #ffffff;     /* cards */
+  --color-subtle: #f1f5f9;      /* light grey blocks */
+  --color-edge: #e2e8f0;        /* borders */
+  --color-heading: #0f172a;     /* headings, dish names */
+  --color-muted: #64748b;       /* descriptions */
+  --color-faint: #94a3b8;       /* hints */
+  --color-charcoal: #1e293b;
+  --color-teal: #4c9db0;        /* small secondary accents only */
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger: #dc2626;
+
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 26px -10px rgba(15, 23, 42, 0.14);
+  --shadow-float: 0 4px 12px rgba(15, 23, 42, 0.08), 0 16px 34px -10px rgba(15, 23, 42, 0.24);
+  --shadow-brand: 0 8px 18px -8px rgba(255, 88, 56, 0.75);
 }
 
 html,
@@ -57,8 +74,9 @@ body,
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-ink);
-  color: var(--color-cream);
+  background-color: var(--color-page);
+  color: var(--color-heading);
+  color-scheme: light;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }

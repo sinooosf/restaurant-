@@ -5,7 +5,7 @@ import { getFinalPrice } from '../../data/menu'
 import FadeImage from '../ui/FadeImage'
 import { useLanguage } from '../../i18n/LanguageContext'
 
-export default function MenuItemCard({ item }) {
+export default function MenuItemCard({ item, onOpen }) {
   const { quantities, addItem, removeItem } = useCart()
   const { t, formatMoney, itemName } = useLanguage()
   const name = itemName(item)
@@ -14,7 +14,8 @@ export default function MenuItemCard({ item }) {
   const hasDiscount = item.discountPercent > 0
 
   // Tapping the card itself works like the + button: adds one, with a short
-  // "pressed" look (the card dips down a little, then comes back).
+  // "pressed" look (the card dips down a little, then comes back). Tapping the
+  // picture opens the dish's details instead.
   const [pressed, setPressed] = useState(false)
   const timer = useRef(null)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -26,52 +27,62 @@ export default function MenuItemCard({ item }) {
     timer.current = setTimeout(() => setPressed(false), 220)
   }
 
+  const picture = (
+    <>
+      {item.image ? (
+        <FadeImage src={item.image} alt={name} className="absolute inset-0 rounded-xl" imgClassName="object-contain" />
+      ) : (
+        <div className="absolute inset-0 rounded-xl bg-subtle" />
+      )}
+
+      {hasDiscount && (
+        <span className="absolute start-1.5 top-1.5 rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white shadow-brand">
+          -{item.discountPercent}%
+        </span>
+      )}
+
+      {!item.available && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-xl bg-white/80 text-charcoal">
+          <Ban size={22} />
+          <span className="text-[11px] font-bold tracking-wide">{t('item.unavailableBadge')}</span>
+        </div>
+      )}
+    </>
+  )
+
   return (
     <div
       data-testid="menu-card"
       onClick={item.available ? add : undefined}
-      className={`relative flex flex-col overflow-hidden rounded-2xl bg-cream text-ink shadow-lg shadow-black/30 transition duration-150 ${
+      className={`relative flex w-full flex-col rounded-2xl border bg-surface p-1.5 shadow-card transition duration-150 ${
         item.available ? 'cursor-pointer select-none' : ''
-      } ${pressed ? 'translate-y-1.5 scale-[0.98]' : 'translate-y-0 scale-100'}`}
+      } ${quantity > 0 ? 'border-brand/60' : 'border-edge/70'} ${pressed ? 'translate-y-1.5 scale-[0.98]' : 'translate-y-0 scale-100'}`}
     >
-      <div className="relative aspect-square w-full">
-        <FadeImage
-          src={item.image}
-          alt={name}
-          className="absolute inset-0"
-        />
+      {onOpen ? (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onOpen(item) }}
+          aria-label={t('item.details', { name })}
+          className="relative block aspect-[5/4] w-full"
+        >
+          {picture}
+        </button>
+      ) : (
+        <div className="relative aspect-[5/4] w-full">{picture}</div>
+      )}
 
-        <span className="absolute start-2 top-2 rounded-full bg-maroon px-2.5 py-1 text-[11px] font-bold text-cream shadow">
-          {formatMoney(finalPrice)}
-        </span>
+      <div className="flex flex-1 flex-col gap-0.5 px-1 pb-0.5 pt-2">
+        <p className="line-clamp-2 text-sm font-semibold leading-snug text-heading">{name}</p>
 
-        {hasDiscount && (
-          <span className="absolute start-2 top-9 -rotate-6 rtl:rotate-6 rounded bg-maroon-bright px-1.5 py-0.5 text-[10px] font-bold text-cream shadow">
-            -{item.discountPercent}%
-          </span>
-        )}
+        {item.description && <p className="line-clamp-1 text-xs text-muted">{item.description}</p>}
 
-        {!item.available && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/70 text-cream">
-            <Ban size={22} />
-            <span className="font-display text-xs tracking-wide">{t('item.unavailableBadge')}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-1.5 p-2.5">
-        <p className="truncate text-sm font-semibold">{name}</p>
-
-        {item.description && (
-          <p className="line-clamp-2 text-[11px] leading-snug text-ink/60">{item.description}</p>
-        )}
-
-        {hasDiscount && (
-          <p className="text-xs text-ink/40 line-through">{formatMoney(item.price)}</p>
-        )}
+        <p className="flex flex-wrap items-baseline gap-x-1.5 pb-2 pt-0.5">
+          <span className="text-base font-bold text-heading">{formatMoney(finalPrice)}</span>
+          {hasDiscount && <span className="text-xs text-faint line-through">{formatMoney(item.price)}</span>}
+        </p>
 
         {!item.available ? (
-          <div className="mt-auto rounded-full bg-ink/10 py-2 text-center text-xs font-semibold text-ink/40">
+          <div className="mt-auto flex h-10 items-center justify-center rounded-xl bg-subtle text-xs font-semibold text-faint">
             {t('item.unavailable')}
           </div>
         ) : quantity === 0 ? (
@@ -79,29 +90,29 @@ export default function MenuItemCard({ item }) {
             type="button"
             onClick={(e) => { e.stopPropagation(); add() }}
             aria-label={t('item.addAria', { name })}
-            className="mt-auto flex items-center justify-center gap-1 rounded-full bg-maroon py-2 text-sm font-semibold text-cream transition hover:bg-maroon-bright"
+            className="mt-auto flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-semibold text-white transition hover:bg-brand-dark"
           >
-            <Plus size={15} />
+            <Plus size={17} />
             {t('item.add')}
           </button>
         ) : (
-          <div className="mt-auto flex items-center justify-between rounded-full bg-ink/10 px-1 py-1">
+          <div className="mt-auto flex h-10 items-center justify-between rounded-xl bg-brand-soft px-1">
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}
               aria-label={t('item.removeOne', { name })}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-maroon text-cream transition hover:bg-maroon-bright"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-brand shadow-card"
             >
-              <Minus size={14} />
+              <Minus size={16} />
             </button>
-            <span className="text-sm font-semibold">{quantity}</span>
+            <span className="text-sm font-bold text-heading">{quantity}</span>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); add() }}
               aria-label={t('item.addAnother', { name })}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-maroon text-cream transition hover:bg-maroon-bright"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white"
             >
-              <Plus size={14} />
+              <Plus size={16} />
             </button>
           </div>
         )}

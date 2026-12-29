@@ -144,64 +144,44 @@ export default function ChatbotPanel({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 24 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0 z-[80] flex flex-col overflow-hidden bg-[#080303] will-change-[transform,opacity]"
+      className="absolute inset-0 z-[80] flex flex-col overflow-hidden bg-page will-change-[transform,opacity]"
     >
 
-      {/* BACKGROUND — one static gradient. (It used to be three huge blurred
-          circles; blur filters that size on a layer that is also animating
-          are what made phones lag and crash when the chat opened/closed.) */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(180,20,35,0.32),transparent_42%),radial-gradient(circle_at_0%_55%,rgba(100,10,20,0.26),transparent_46%),radial-gradient(circle_at_90%_100%,rgba(130,15,25,0.2),transparent_44%),linear-gradient(145deg,#120304_0%,#080303_45%,#140305_100%)]" />
-
       {/* HEADER */}
-      <header className="relative z-10 flex items-center gap-3 border-b border-white/10 bg-black/20 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+      <header className="border-b border-edge bg-surface pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <div className="mx-auto flex w-full max-w-xl items-center gap-3 px-4 pb-3">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('chat.close')}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-charcoal shadow-card"
+          >
+            <ArrowLeft size={20} className="rtl:-scale-x-100" />
+          </button>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('chat.close')}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-cream/80 transition hover:bg-white/10 hover:text-cream"
-        >
-          <ArrowLeft size={20} className="rtl:-scale-x-100" />
-        </button>
+          <img src={ChatbotAvatar} alt={t('chat.avatar')} className="h-12 w-12 shrink-0 object-contain" />
 
-        <div className="relative">
-          <div className="absolute inset-0 rounded-full bg-red-500/20" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-extrabold text-charcoal">{t('chat.header')}</p>
+            <p className="truncate text-xs text-muted">{t('chat.subheader')}</p>
+          </div>
 
-          <img
-            src={ChatbotAvatar}
-            alt={t('chat.avatar')}
-            className="relative h-14 w-14 object-contain"
-          />
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label={t('chat.new')}
+            title={t('chat.new')}
+            className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-subtle"
+          >
+            <RotateCcw size={19} className="transition-transform duration-500 group-active:-rotate-[360deg]" />
+          </button>
         </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-base tracking-wide text-cream">
-            {t('chat.header')}
-          </p>
-
-          <p className="truncate text-[11px] text-cream/50">
-            {t('chat.subheader')}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleClear}
-          aria-label={t('chat.new')}
-          title={t('chat.new')}
-          className="group flex h-9 w-9 items-center justify-center rounded-full text-cream/60 transition hover:bg-white/10 hover:text-cream"
-        >
-          <RotateCcw
-            size={19}
-            className="transition-transform duration-500 group-active:-rotate-[360deg]"
-          />
-        </button>
       </header>
 
       {/* MESSAGES */}
       <div
         ref={scrollRef}
-        className="relative z-10 flex-1 space-y-4 overflow-y-auto px-4 py-5"
+        className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto px-4 py-5"
       >
         {messages.map((message) => (
           <ChatBubble
@@ -214,13 +194,13 @@ export default function ChatbotPanel({
       </div>
 
       {/* QUICK QUESTIONS */}
-      <div className="relative z-10 no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3">
+      <div className="no-scrollbar mx-auto flex w-full max-w-xl shrink-0 gap-2 overflow-x-auto px-4 pb-3 pt-1">
         {quickQuestions(lang).map((question) => (
           <button
             key={question}
             type="button"
             onClick={() => handleQuickQuestion(question)}
-            className="shrink-0 rounded-full border border-red-300/20 bg-red-950/30 px-3.5 py-2 text-xs font-medium text-cream/80 transition hover:border-red-400/40 hover:bg-red-800/30 hover:text-cream"
+            className="shrink-0 rounded-full border border-edge bg-surface px-3.5 py-2 text-xs font-medium text-charcoal shadow-card transition hover:border-brand hover:text-brand"
           >
             {question}
           </button>
@@ -230,20 +210,20 @@ export default function ChatbotPanel({
       {/* INPUT */}
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 flex items-center gap-2 border-t border-white/5 bg-black/20 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3"
+        className="mx-auto flex w-full max-w-xl items-center gap-2 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-1"
       >
         <input
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={t('chat.placeholder')}
-          className="min-w-0 flex-1 rounded-full border border-red-300/10 bg-white/10 px-4 py-3 text-sm text-cream placeholder:text-cream/35 transition focus:border-red-400/30 focus:bg-white/15 focus:outline-none"
+          className="min-w-0 flex-1 rounded-full border border-edge bg-surface px-4 py-3 text-base text-heading shadow-card placeholder:text-faint transition focus:border-brand focus:outline-none"
         />
 
         <button
           type="submit"
           aria-label={t('chat.send')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-700 text-cream shadow-[0_0_20px_rgba(180,20,35,0.3)] transition hover:bg-red-600 active:scale-95"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-brand transition hover:bg-brand-dark active:scale-95"
         >
           <Send size={17} className="rtl:-scale-x-100" />
         </button>
@@ -269,7 +249,7 @@ function ChatBubble({ message, onAdd, onView }) {
     >
       {/* AVATAR */}
       {isUser ? (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-300/20 bg-red-950/60 text-cream shadow-lg">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-charcoal text-white">
           <User size={15} />
         </span>
       ) : (
@@ -284,10 +264,10 @@ function ChatBubble({ message, onAdd, onView }) {
 
       {/* MESSAGE */}
       <div
-        className={`max-w-[75%] rounded-2xl border px-3.5 py-2.5 text-sm text-cream shadow-lg ${
+        className={`max-w-[75%] rounded-2xl border px-3.5 py-2.5 text-sm shadow-card ${
           isUser
-            ? 'rounded-ee-sm border-red-400/20 bg-red-700/80'
-            : 'rounded-es-sm border-white/10 bg-black/30'
+            ? 'rounded-ee-sm border-brand bg-brand text-white'
+            : 'rounded-es-sm border-edge/70 bg-surface text-heading'
         }`}
       >
 
@@ -295,11 +275,11 @@ function ChatBubble({ message, onAdd, onView }) {
         {message.loading ? (
           <div className="flex items-center gap-1.5 py-1">
 
-            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-cream/70 [animation-delay:-0.3s]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint [animation-delay:-0.3s]" />
 
-            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-cream/70 [animation-delay:-0.15s]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint [animation-delay:-0.15s]" />
 
-            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-cream/70" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint" />
 
           </div>
         ) : (
@@ -312,7 +292,7 @@ function ChatBubble({ message, onAdd, onView }) {
                 {message.richContent.items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-2 rounded-xl border border-black/5 bg-cream/95 p-1.5 text-ink"
+                    className="flex items-center gap-2 rounded-xl bg-subtle p-1.5 text-heading"
                   >
                     <FadeImage
                       src={item.image}
@@ -325,7 +305,7 @@ function ChatBubble({ message, onAdd, onView }) {
                         {itemName(item)}
                       </p>
 
-                      <p className="text-[11px] text-ink/60">
+                      <p className="text-[11px] text-muted">
                         {formatMoney(getFinalPrice(item))}
                       </p>
                     </div>
@@ -335,7 +315,7 @@ function ChatBubble({ message, onAdd, onView }) {
                       onClick={() =>
                         onView?.(item.categoryId)
                       }
-                      className="rounded-full border border-ink/20 px-2 py-1 text-[11px] font-medium transition hover:bg-ink/5"
+                      className="rounded-full border border-edge bg-surface px-2 py-1 text-[11px] font-medium transition hover:border-brand"
                     >
                       {t('chat.view')}
                     </button>
@@ -343,7 +323,7 @@ function ChatBubble({ message, onAdd, onView }) {
                     <button
                       type="button"
                       onClick={() => onAdd(item.id)}
-                      className="rounded-full bg-red-700 px-2.5 py-1 text-[11px] font-medium text-cream transition hover:bg-red-600"
+                      className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-dark"
                     >
                       {t('chat.add')}
                     </button>

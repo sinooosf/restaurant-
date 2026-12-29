@@ -3,7 +3,7 @@ import { useWaiter } from '../../context/WaiterContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 
 // One button, two looks:
-//   variant="floating"  a bright pill that stays on the menu screen
+//   variant="floating"  a white pill that stays on the menu screen
 //   variant="inline"    a full-width row inside the order status sheet
 export default function CallWaiterButton({ variant = 'floating', style, className = '' }) {
   const { available, status, call } = useWaiter()
@@ -27,20 +27,22 @@ export default function CallWaiterButton({ variant = 'floating', style, classNam
           : t('waiter.call')
 
   const icon = busy ? (
-    <LoaderCircle size={18} className="animate-spin" />
+    <LoaderCircle size={19} className="animate-spin" />
   ) : answered ? (
-    <Check size={18} />
+    <Check size={19} />
   ) : (
-    <BellRing size={18} className={status === 'idle' ? 'animate-[wiggle_2.4s_ease-in-out_infinite] motion-reduce:animate-none' : ''} />
+    <BellRing size={19} className={status === 'idle' ? 'animate-[wiggle_2.4s_ease-in-out_infinite] motion-reduce:animate-none' : ''} />
   )
 
-  const colors = answered
-    ? 'bg-emerald-500 text-ink'
-    : waiting || busy
-      ? 'bg-panel-light text-cream ring-1 ring-cream/25'
-      : failed
-        ? 'bg-red-600 text-cream'
-        : 'bg-maroon-bright text-cream hover:bg-maroon'
+  // the round badge behind the bell tells the state at a glance
+  const badge = answered ? 'bg-success' : failed ? 'bg-danger' : waiting || busy ? 'bg-teal' : 'bg-charcoal'
+
+  const circle = (
+    <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${badge}`}>
+      {icon}
+      {status === 'idle' && <span aria-hidden="true" className="absolute end-0 top-0 h-3 w-3 rounded-full bg-brand ring-2 ring-surface" />}
+    </span>
+  )
 
   if (variant === 'inline') {
     return (
@@ -49,9 +51,9 @@ export default function CallWaiterButton({ variant = 'floating', style, classNam
         onClick={call}
         disabled={busy || waiting}
         aria-live="polite"
-        className={`flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition disabled:cursor-default ${colors} ${className}`}
+        className={`flex w-full items-center justify-center gap-2.5 rounded-2xl border border-edge bg-surface py-1.5 text-sm font-semibold text-charcoal shadow-card transition disabled:cursor-default ${className}`}
       >
-        {icon}
+        {circle}
         {label}
       </button>
     )
@@ -64,9 +66,9 @@ export default function CallWaiterButton({ variant = 'floating', style, classNam
       disabled={busy || waiting}
       aria-live="polite"
       style={style}
-      className={`absolute end-3 z-[35] flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.55)] transition disabled:cursor-default ${colors} ${className}`}
+      className={`absolute end-3 z-[35] flex items-center gap-2.5 rounded-full border border-edge/70 bg-surface py-1.5 pe-5 ps-1.5 text-sm font-semibold text-charcoal shadow-float transition active:scale-95 disabled:cursor-default lg:end-8 ${className}`}
     >
-      {icon}
+      {circle}
       {label}
     </button>
   )

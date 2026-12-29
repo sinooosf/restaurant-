@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
 import { LANGUAGES, directionOf, translate } from '../../i18n/translate'
+import { useSettings } from '../../data/settings'
+import { BrandName, brandLogo } from '../brand/brand'
 
 // "Choose your language" — shown first, before the menu.
 // Three hexagon flags (English, French, and Arabic shown with the Saudi Arabia flag). Tapping one previews the
@@ -59,19 +61,24 @@ export default function LanguageChooser({ onContinue }) {
   const [selected, setSelected] = useState('en')
   const textDir = directionOf(selected)
   const tr = (key) => translate(selected, key)
+  const site = useSettings()
 
   return (
     <div
       dir="ltr"
-      className="absolute inset-0 z-50 flex flex-col items-center justify-between bg-ink px-6 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-16 text-cream"
+      className="absolute inset-0 z-50 flex flex-col items-center justify-between gap-6 overflow-y-auto bg-page px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-10 text-heading short:pt-5"
     >
       <div className="text-center" dir={textDir}>
-        <h1 className="font-display text-3xl leading-tight">{tr('lang.title')}</h1>
-        <p className="mx-auto mt-2 max-w-[17rem] text-sm text-cream/55">{tr('lang.subtitle')}</p>
-        <div className="mx-auto mt-4 h-[3px] w-12 rounded-full bg-gradient-to-r from-transparent via-maroon-bright to-transparent" />
+        <img src={brandLogo(site.logo)} alt="" className="mx-auto h-20 w-20 object-contain short:h-14 short:w-14" />
+        <p className="mt-1 text-2xl font-extrabold tracking-tight text-charcoal">
+          <BrandName name={site.name} />
+        </p>
+        <h1 className="mt-6 text-2xl font-extrabold leading-tight tracking-tight text-charcoal short:mt-3">{tr('lang.title')}</h1>
+        <p className="mx-auto mt-2 max-w-[17rem] text-sm text-muted">{tr('lang.subtitle')}</p>
+        <div className="mx-auto mt-3 h-1 w-11 rounded-full bg-brand" />
       </div>
 
-      <div className="flex max-w-[20rem] flex-wrap items-start justify-center gap-x-10 gap-y-6" role="radiogroup">
+      <div className="grid w-full max-w-sm grid-cols-3 gap-3" role="radiogroup">
         {LANGUAGES.map((language, index) => {
           const Flag = FLAGS[language.code]
           const active = selected === language.code
@@ -87,34 +94,24 @@ export default function LanguageChooser({ onContinue }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.45, delay: 0.08 * index, ease: [0.22, 1, 0.36, 1] }}
               whileTap={{ scale: 0.95 }}
-              className="flex flex-col items-center gap-2.5"
+              className={`relative flex flex-col items-center gap-3 rounded-3xl border-2 bg-surface px-2 py-4 shadow-card transition-colors duration-200 ${
+                active ? 'border-brand' : 'border-transparent'
+              }`}
             >
-              <span
-                className={`relative block h-[116px] w-[100px] transition-transform duration-300 ${
-                  active ? 'scale-110 drop-shadow-[0_0_18px_rgba(179,24,28,0.75)]' : 'opacity-80'
-                }`}
-              >
-                {/* hexagon border (shows only when selected) */}
-                <span
-                  className={`absolute inset-0 transition-colors duration-300 ${
-                    active ? 'bg-maroon-bright' : 'bg-line'
-                  }`}
-                  style={{ clipPath: HEX }}
-                />
-                <span className="absolute inset-[3px] overflow-hidden bg-panel" style={{ clipPath: HEX }}>
+              <span className="relative block h-[72px] w-[62px]">
+                {/* the flag, cut as a hexagon */}
+                <span className="absolute inset-0 overflow-hidden bg-subtle" style={{ clipPath: HEX }}>
                   <Flag />
                 </span>
-
-                {active && (
-                  <span className="absolute -right-0.5 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-cream text-maroon shadow">
-                    <Check size={14} strokeWidth={3} />
-                  </span>
-                )}
               </span>
 
-              <span className={`text-sm font-medium ${active ? 'text-cream' : 'text-cream/60'}`}>
-                {language.name}
-              </span>
+              <span className={`text-sm font-semibold ${active ? 'text-brand' : 'text-charcoal'}`}>{language.name}</span>
+
+              {active && (
+                <span className="absolute -end-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white shadow-brand">
+                  <Check size={15} strokeWidth={3} />
+                </span>
+              )}
             </motion.button>
           )
         })}
@@ -124,7 +121,7 @@ export default function LanguageChooser({ onContinue }) {
         type="button"
         onClick={() => onContinue(selected)}
         dir={textDir}
-        className="w-full rounded-full bg-gradient-to-r from-maroon to-maroon-bright py-4 font-display text-lg tracking-wide text-cream shadow-[0_10px_30px_rgba(179,24,28,0.4)] transition active:scale-[0.98]"
+        className="w-full max-w-sm shrink-0 rounded-2xl bg-brand py-4 text-base font-bold text-white shadow-brand transition hover:bg-brand-dark active:scale-[0.98]"
       >
         {tr('lang.continue')}
       </button>
