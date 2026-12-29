@@ -21,9 +21,14 @@ export default function CategoryList({ categories, activeCategoryId, onSelect })
   }, [activeCategoryId])
 
   return (
+    // The first and last card have an "auto" outer margin: while all the
+    // categories fit, the free space is shared on both sides, so they sit in
+    // the middle. Once there are too many, the margins become 0 and the row
+    // starts at its beginning and scrolls (left to right, or right to left in
+    // Arabic). Narrow phones use slightly smaller cards so four still fit.
     <nav
       ref={scrollRef}
-      className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 pt-4 short:pt-3 lg:justify-center"
+      className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 pt-4 short:pt-3 min-[360px]:gap-2 min-[390px]:gap-3"
     >
       {categories.map((category) => {
         const isActive = category.id === activeCategoryId
@@ -38,10 +43,10 @@ export default function CategoryList({ categories, activeCategoryId, onSelect })
             type="button"
             onClick={() => onSelect(category.id)}
             aria-pressed={isActive}
-            className="group flex min-w-[4.75rem] max-w-32 shrink-0 flex-col items-center gap-1.5 transition active:scale-95 short:min-w-[4.25rem] sm:min-w-28"
+            className="group flex min-w-[3.75rem] max-w-32 shrink-0 flex-col items-center gap-1.5 transition first:ms-auto last:me-auto active:scale-95 min-[360px]:min-w-[4.25rem] min-[390px]:min-w-[4.75rem] min-[390px]:short:min-w-[4.25rem] sm:min-w-28"
           >
             <span
-              className={`flex h-[4.75rem] w-[4.75rem] items-center justify-center rounded-2xl p-2 shadow-card transition-colors duration-200 short:h-[4.25rem] short:w-[4.25rem] sm:h-28 sm:w-28 ${
+              className={`flex h-[3.75rem] w-[3.75rem] items-center justify-center rounded-2xl p-1.5 shadow-card transition-colors duration-200 min-[360px]:h-[4.25rem] min-[360px]:w-[4.25rem] min-[360px]:p-2 min-[390px]:h-[4.75rem] min-[390px]:w-[4.75rem] min-[390px]:short:h-[4.25rem] min-[390px]:short:w-[4.25rem] sm:h-28 sm:w-28 ${
                 isActive ? 'bg-brand shadow-brand' : 'border border-edge/70 bg-surface group-hover:border-brand/50'
               }`}
             >
@@ -52,7 +57,7 @@ export default function CategoryList({ categories, activeCategoryId, onSelect })
               )}
             </span>
 
-            <span className={`max-w-full truncate text-center text-[13px] font-semibold short:text-xs sm:text-sm ${isActive ? 'text-brand' : 'text-charcoal'}`}>
+            <span className={`max-w-full truncate text-center text-xs font-semibold min-[390px]:text-[13px] min-[390px]:short:text-xs sm:text-sm ${isActive ? 'text-brand' : 'text-charcoal'}`}>
               {name}
             </span>
             <span className={`-mt-1 h-[3px] rounded-full bg-brand transition-all duration-300 ${isActive ? 'w-10' : 'w-0'}`} />
